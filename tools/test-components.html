@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Uji components.js</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header>
+  <nav>
+    <div class="menu-wrap">
+      <button id="btn-u" class="menubtn" data-menu-toggle="#user-menu" aria-expanded="false">&#9776;</button>
+      <div class="menu-pop" id="user-menu" hidden>
+        <div class="menu-user"><strong>Nonot</strong><span class="hint">Administrator</span></div>
+        <a href="#" class="menu-item">Keluar</a>
+      </div>
+    </div>
+    <a href="#" class="on">Beranda</a>
+  </nav>
+</header>
+<main>
+  <div class="card">
+    <div data-ui-tabs id="tabhost">
+      <nav><a href="#" data-tab="a" class="on">Tab A</a><a href="#" data-tab="b">Tab B</a></nav>
+      <section data-pane="a" id="paneA">isi A</section>
+      <section data-pane="b" id="paneB" hidden>isi B</section>
+    </div>
+    <p><button data-modal-open="#modal" id="btn-buka">Buka modal</button>
+       <button id="btn-toast">Toast</button></p>
+  </div>
+  <div class="modal hidden" id="modal">
+    <div class="card" id="modal-body">
+      <h2>Judul</h2><input id="fld" placeholder="x">
+      <button data-modal-close id="btn-tutup">Tutup</button>
+    </div>
+  </div>
+  <div class="tscroll" data-ui-fit id="fitbox" style="height:0">tabel panjang</div>
+</main>
+<script src="../apps/common/components.js" defer></script>
+</body>
+</html>

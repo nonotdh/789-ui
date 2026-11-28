@@ -5,9 +5,13 @@ Satu tempat authoring CSS untuk tiga aplikasi web, lalu di-**sync** ke tiap app
 
 | App | URL | File CSS di app | Master di repo ini |
 |-----|-----|-----------------|--------------------|
-| akses | akses.789.my.id | `public/assets/app.css` | `apps/akses/app.css` |
+| akses | akses.789.my.id | `public/assets/style.css` | `apps/akses/style.css` |
 | dash  | dash.789.my.id  | `public/assets/style.css` | `apps/dash/style.css` |
 | sp2d  | sp2d.789.my.id  | `public/assets/style.css` | `apps/sp2d/style.css` |
+
+Nama file CSS kini **seragam `style.css`** di ketiga app.
+JS perilaku bersama: `apps/common/components.js` → disalin ke `public/assets/components.js`
+tiap app (lihat `extra` di `targets.json`).
 
 Ketiga app jalan sebagai container Docker di VPS ini; web-root-nya bind-mount ke:
 - akses → `/home/ubuntu/docker/akses-app/app`
@@ -22,6 +26,9 @@ Ketiga app jalan sebagai container Docker di VPS ini; web-root-nya bind-mount ke
 - `targets.json` — pemetaan master → path tujuan di tiap app.
 - `sync.py` — deploy master ke tujuan (dry-run default, `--apply` menulis + backup).
 - `tools/make_base.py` — regenerasi `base.css`.
+- `apps/common/components.js` — **satu-satunya** JS bersama: menu akun, modal, tabs, toast,
+  tinggi tabel sticky. Deklaratif lewat atribut `data-*`, jadi tidak menabrak handler per-app.
+- `tools/test-components.html` — halaman uji perilaku (buka lewat `python3 -m http.server`).
 
 ## Alur kerja
 ```bash
@@ -34,6 +41,16 @@ python3 sync.py --apply
 CSS statis disajikan langsung nginx (bind mount) → **tidak perlu restart container**.
 Karena tiap app punya `?v=N` di HTML-nya, setelah deploy naikkan `?v=` di layout masing-masing
 agar browser/CDN memuat versi baru (cache-busting).
+
+## components.js (perilaku bersama)
+| Atribut | Fungsi |
+|---------|--------|
+| `data-menu-toggle="#user-menu"` | tombol ☰ membuka/menutup `.menu-pop` (klik luar / Esc menutup) |
+| `data-modal-open="#modal"` / `data-modal-close` | buka/tutup `.modal`; klik latar & Esc menutup, body scroll dikunci, fokus ke input pertama |
+| `data-ui-tabs` + `data-tab="k"` + `data-pane="k"` | tab: set `.on` dan `hidden` pane |
+| `data-ui-fit` pada `.tscroll` | `maxHeight` tabel mengikuti viewport (header sticky) |
+| `UI.toast(msg,'ok'|'err'|'warn')` | toast mandiri (gaya di-inject, tak butuh CSS app) |
+| `UI.modal.open/close`, `UI.tabs.select`, `UI.fit` | API programatik |
 
 ## Prinsip
 - Satu sumber authoring (repo ini), salinan lokal per app → tak ada SPOF, tak ada isu CORS/CSP.
