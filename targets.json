@@ -13,7 +13,7 @@
     "sp2d": {
       "src": "apps/sp2d/style.css",
       "dest": "/home/ubuntu/docker/sp2d-app/app/public/assets/style.css",
-      "note": "dimuat di layout.php sebagai /assets/style.css"
+      "note": "dimuat di layout.php sebagai /assets/style.css?v=6"
     }
   }
 }
