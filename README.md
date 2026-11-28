@@ -1,0 +1,47 @@
+# ui-template — sumber UI bersama aplikasi 789
+
+Satu tempat authoring CSS untuk tiga aplikasi web, lalu di-**sync** ke tiap app
+(masing-masing tetap punya salinan lokal di web-root-nya — opsi 1: tanpa dependensi runtime).
+
+| App | URL | File CSS di app | Master di repo ini |
+|-----|-----|-----------------|--------------------|
+| akses | akses.789.my.id | `public/assets/app.css` | `apps/akses/app.css` |
+| dash  | dash.789.my.id  | `public/assets/style.css` | `apps/dash/style.css` |
+| sp2d  | sp2d.789.my.id  | `public/assets/style.css` | `apps/sp2d/style.css` |
+
+Ketiga app jalan sebagai container Docker di VPS ini; web-root-nya bind-mount ke:
+- akses → `/home/ubuntu/docker/akses-app/app`
+- dash  → `/home/ubuntu/docker/dashboard-app/app`
+- sp2d  → `/home/ubuntu/docker/sp2d-app/app`
+
+## Struktur
+- `apps/<app>/…` — **master** stylesheet tiap app (edit di sini).
+- `base.css` — aturan yang **identik di ketiga app** (inti bersama). Hanya referensi,
+  dibuat ulang oleh `tools/make_base.py`. Catatan: parser-nya sederhana sehingga aturan di
+  dalam `@media` ikut ter-flatten — anggap base.css sebagai ringkasan, bukan sumber.
+- `targets.json` — pemetaan master → path tujuan di tiap app.
+- `sync.py` — deploy master ke tujuan (dry-run default, `--apply` menulis + backup).
+- `tools/make_base.py` — regenerasi `base.css`.
+
+## Alur kerja
+```bash
+# 1) edit master, mis. apps/dash/style.css
+# 2) cek apa yang akan berubah (tidak menulis)
+python3 sync.py
+# 3) terapkan ke semua app (backup otomatis .bak-<timestamp>)
+python3 sync.py --apply
+```
+CSS statis disajikan langsung nginx (bind mount) → **tidak perlu restart container**.
+Karena tiap app punya `?v=N` di HTML-nya, setelah deploy naikkan `?v=` di layout masing-masing
+agar browser/CDN memuat versi baru (cache-busting).
+
+## Prinsip
+- Satu sumber authoring (repo ini), salinan lokal per app → tak ada SPOF, tak ada isu CORS/CSP.
+- `akses` adalah app **asal/paling kaya** (nav/menu/tombol lebih lengkap). `dash` versi ramping,
+  `sp2d` = dash + ~27 komponen khas (tag status, dll). Jangan paksa menyeragamkan bagian yang
+  memang sengaja beda tanpa cek tampilan.
+- Token inti (bg `#f5f7fb`, primer `#2563eb`, header sticky, `.card` radius 10/border `#e2e7f0`,
+  font `-apple-system`) identik di ketiga app — lihat `base.css`.
+
+## Skill terkait
+`789-ui-template` (Hermes) — design tokens & aturan pemakaian template UI bersama.

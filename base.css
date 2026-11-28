@@ -1,0 +1,49 @@
+/* base.css — INTI BERSAMA gaya 789 (identik di akses, dash, sp2d).
+   Referensi token/komponen yang sama persis di ketiga app.
+   Dibuat otomatis oleh tools/make_base.py. Jangan diedit manual. */
+
+*{box-sizing:border-box}
+.card{padding:13px}
+.card-foot{padding:10px 14px;border-top:1px solid #eef1f7;background:#fbfcff;margin:0;font-size:12.5px;line-height:1.5}
+.grid{grid-template-columns:1fr}
+.hint{font-size:12.5px;color:#6b7488}
+.menu-pop{position:absolute;top:calc(100% + 6px);left:0;min-width:200px;background:#fff;border:1px solid #dfe5f0;border-radius:10px;box-shadow:0 12px 32px rgba(20,30,60,.16);padding:6px;z-index:60}
+.menu-pop[hidden]{display:none}
+.menu-user{display:flex;flex-direction:column;gap:1px;padding:8px 10px 10px;border-bottom:1px solid #eef1f7;margin-bottom:6px}
+.menu-user strong{color:#161b26;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu-wrap{position:relative;flex:0 0 auto}
+.menubtn:hover{background:#e1e8f5}
+.menubtn[aria-expanded="true"]{background:#e1e8f5;border-color:#b9cdf2}
+.toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.toolbar .hint{margin-left:0;width:100%}
+.tscroll::-webkit-scrollbar{height:9px}
+.tscroll::-webkit-scrollbar-thumb{background:#c9d2e2;border-radius:5px}
+.tscroll::-webkit-scrollbar-track{background:#f1f4fa;border-radius:5px}
+a{color:#1f5fd6;text-decoration:none}
+a:hover{text-decoration:underline}
+body{margin:0;font:15px/1.55 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:#f5f7fb;color:#1f2532}
+button{background:#2563eb;color:#fff;border:0;border-radius:7px;padding:9px 14px;font-size:14px;cursor:pointer;font-weight:600;font-family:inherit}
+button.btn-sm{padding:6px 11px;font-size:13px}
+button.ghost{background:#eef2f9;color:#33405c;font-weight:500}
+button.ghost:hover{background:#e1e8f5}
+button:disabled{opacity:.6;cursor:default}
+button:hover{background:#1d54cc}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:#f1f4fa;padding:1px 5px;border-radius:4px;color:#243044}
+h1{font-size:18px;margin-bottom:12px}
+h2{font-size:15px;margin:20px 0 8px}
+header{padding:10px 14px;gap:8px}
+input,select,textarea{background:#fff;border:1px solid #ccd4e3;color:#1f2532;border-radius:7px;padding:8px 10px;font-size:14px;width:100%;font-family:inherit}
+input:focus,select:focus{outline:none;border-color:#2f6fed;box-shadow:0 0 0 3px rgba(47,111,237,.15)}
+label{display:block;font-size:12px;color:#6b7488;margin:10px 0 4px}
+main{padding:14px 12px}
+nav a.menu-item{display:block;border:0;background:transparent;border-radius:8px;padding:8px 10px;color:#b03636;font-weight:600;font-size:13.5px}
+nav a.menu-item:hover{background:#fdecec;color:#a32626;text-decoration:none}
+nav a.on{background:#2563eb;border-color:#2563eb;color:#fff}
+nav a.on:hover{background:#1d54cc;border-color:#1d54cc}
+nav a:hover{background:#eef3fd;border-color:#b9cdf2;text-decoration:none}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+table.compact td{padding:9px 12px;border-bottom:1px solid #f0f3f9;vertical-align:middle}
+table.compact tr:last-child td{border-bottom:0}
+th{color:#6b7488;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #eef1f7;vertical-align:top}
+tr:hover td{background:#f8faff}
