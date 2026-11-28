@@ -90,7 +90,7 @@
   function fit() {
     $$('[data-ui-fit]').forEach(function (el) {
       const atas = el.getBoundingClientRect().top + w.scrollY;
-      const batas = 24;
+      const batas = parseInt(el.getAttribute('data-ui-fit'), 10) || 24; // nilai attr = margin bawah
       el.style.maxHeight = Math.max(160, w.innerHeight - atas - batas) + 'px';
     });
   }
@@ -137,7 +137,7 @@
     const btn = e.target.closest('[data-menu-toggle]');
     if (btn) { e.preventDefault(); toggleMenu(btn); return; }
 
-    if (e.target.closest('[data-menu-toggle]') === null) tutupSemuaMenu(null);
+    if (e.target.closest('[data-menu-toggle]') === null && !e.target.closest('.menu-pop')) tutupSemuaMenu(null);
 
     const mo = e.target.closest('[data-modal-open]');
     if (mo) { e.preventDefault(); bukaModal(mo.getAttribute('data-modal-open')); return; }
@@ -166,7 +166,7 @@
   ready(fit);
 
   w.UI = {
-    __v: '1.0.0',
+    __v: '1.0.1',
     ready: ready,
     toast: toast,
     menu: { toggle: toggleMenu, close: function () { tutupSemuaMenu(null); } },

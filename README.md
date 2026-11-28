@@ -50,7 +50,13 @@ agar browser/CDN memuat versi baru (cache-busting).
 | `data-ui-tabs` + `data-tab="k"` + `data-pane="k"` | tab: set `.on` dan `hidden` pane |
 | `data-ui-fit` pada `.tscroll` | `maxHeight` tabel mengikuti viewport (header sticky) |
 | `UI.toast(msg,'ok'|'err'|'warn')` | toast mandiri (gaya di-inject, tak butuh CSS app) |
-| `UI.modal.open/close`, `UI.tabs.select`, `UI.fit` | API programatik |
+| `UI.modal.open/close`, `UI.menu.toggle/close`, `UI.tabs.select`, `UI.fit` | API programatik |
+
+**Status migrasi (28 Nov 2026):** ketiga app sudah memakai components.js —
+`sp2d` (menu, modal, toast, tinggi tabel), `dash` (menu), `akses` (menu, toast).
+Handler lama di `app.js` tiap app kini hanya *thin wrapper* (`toast()`→`UI.toast`,
+`bukaModal/tutupModal`→`UI.modal.*`, `closeMenu()`→`UI.menu.close`). Dialog native
+`<dialog>` di akses dibiarkan (sudah punya perilaku bawaan browser).
 
 ## Prinsip
 - Satu sumber authoring (repo ini), salinan lokal per app → tak ada SPOF, tak ada isu CORS/CSP.
