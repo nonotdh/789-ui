@@ -37,9 +37,11 @@ for name, c in CFG['apps'].items():
         changed += 1
         if APPLY:
             if dest.exists():
-                bak = dest.with_name(dest.name + f'.bak-{ts}')
+                bdir = REPO / 'backups'
+                bdir.mkdir(exist_ok=True)
+                bak = bdir / f"{name}-{dest.name}.bak-{ts}"
                 shutil.copy2(dest, bak)
-                print(f"   backup -> {bak.name}")
+                print(f"   backup -> backups/{bak.name}")
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, dest)
             print(f"   TERTULIS (md5 {md5(dest)[:8]})")
