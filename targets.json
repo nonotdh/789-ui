@@ -1,9 +1,9 @@
 {
   "apps": {
     "akses": {
-      "src": "apps/akses/app.css",
-      "dest": "/home/ubuntu/docker/akses-app/app/public/assets/app.css",
-      "note": "app asal (paling kaya). CSS dimuat di views/spa.php sebagai /assets/app.css?v=24"
+      "src": "apps/akses/style.css",
+      "dest": "/home/ubuntu/docker/akses-app/app/public/assets/style.css",
+      "note": "app asal (paling kaya). CSS dimuat di views/spa.php sebagai /assets/style.css?v=26"
     },
     "dash": {
       "src": "apps/dash/style.css",
