@@ -61,8 +61,9 @@ Handler lama di `app.js` tiap app kini hanya *thin wrapper* (`toast()`→`UI.toa
 ## Arsitektur klien
 Ketiga app adalah **SPA** (hash-router) dengan **login overlay di dalam shell** — bukan halaman login
 terpisah. akses membangun overlay dari JS; dash & sp2d merendernya di layout server-side, dokumen tetap
-satu. `GET /` akses = shell HTML (identik dengan `/login` dan `/masuk`); `GET /` dash & sp2d tanpa sesi =
-JSON deskriptor API. Jadi jangan merancang redirect ke `/login` atau memperlakukan auth sebagai halaman.
+satu. `GET /` akses = shell HTML (identik byte-per-byte dengan `/login` dan `/masuk`, 200); `GET /` dash & sp2d
+tanpa sesi = 200 JSON deskriptor API, sedangkan `/login` dan `/masuk` di keduanya = 404 JSON (rute itu
+tidak ada, bukan halaman login). Jadi jangan merancang redirect ke `/login` atau memperlakukan auth sebagai halaman.
 
 ## Prinsip
 - Satu sumber authoring (repo ini), salinan lokal per app → tak ada SPOF, tak ada isu CORS/CSP.
