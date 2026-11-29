@@ -115,8 +115,10 @@ body[data-authed="0"] header,body[data-authed="0"] main{display:none}
 .big{white-space:nowrap}
 
 /* ---------- tambahan khusus aplikasi SP2D ---------- */
-.tscroll{overflow:auto;max-height:calc(100vh - 330px);overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
-table.compact th{position:sticky;top:0;z-index:4;background:#f7f9fd;box-shadow:inset 0 -1px 0 #e6ecf6,0 2px 3px -1px rgba(16,24,40,.10)}
+/* Aturan 789: tabel hanya digulir MENDATAR. Tidak ada scroll vertikal di dalam tabel —
+   bila barisnya banyak, tabel dipecah per halaman (UI.pager, bawaan 20 baris). */
+.tscroll{overflow-x:auto;overflow-y:hidden;max-height:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+table.compact th{background:#f7f9fd;box-shadow:inset 0 -1px 0 #e6ecf6}
 .tag{display:inline-block;padding:1px 7px;border-radius:99px;font-size:11.5px;font-weight:700}
 .tag.ok{background:#dcfce7;color:#166534}
 .tag.no{background:#fef3c7;color:#92400e}

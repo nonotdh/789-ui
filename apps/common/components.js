@@ -95,6 +95,89 @@
     });
   }
 
+  /* ---------- paginasi tabel: pengganti scroll vertikal ----------
+   * Aturan UI 789: tabel TIDAK digulir ke bawah. Kalau barisnya banyak → halaman,
+   * ukuran halaman bisa diatur (10/20/50/100), bawaan 20, diingat di localStorage.
+   * Sisi tabel hanya digulir mendatar (.tscroll overflow-x).
+   *
+   *   UI.pager('#pager', { total: 57, per: UI.perPage(), page: 2,
+   *                        label: 'cari: xyz',          // opsional
+   *                        onPage: (hal, per) => render(hal, per) })
+   */
+  const UKURAN = [10, 20, 50, 100];
+  function perPage(nilai) {
+    const kunci = 'ui.perPage';
+    if (nilai) { try { localStorage.setItem(kunci, String(nilai)); } catch (e) {} }
+    let v = 0;
+    try { v = parseInt(localStorage.getItem(kunci), 10); } catch (e) { v = 0; }
+    return UKURAN.indexOf(v) >= 0 ? v : 20;
+  }
+
+  let gayaPager = false;
+  function pasangGayaPager() {
+    if (gayaPager || $('style[data-ui-pager]')) return;
+    gayaPager = true;
+    const s = d.createElement('style');
+    s.setAttribute('data-ui-pager', '');
+    s.textContent =
+      '.ui-pager{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 14px;' +
+      'border-top:1px solid #eef1f7;background:#fbfcff;' +
+      'font:12.5px/1.5 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#6b7488}' +
+      '.ui-pager .gi{gap:14px}' +
+      '.ui-pager .gap{flex:1 1 auto}' +
+      '.ui-pager label{display:inline-flex;align-items:center;gap:5px;margin:0}' +
+      '.ui-pager select{font:inherit;padding:3px 6px;border:1px solid #e2e7f0;border-radius:7px;background:#fff;color:#1f2532}' +
+      '.ui-pager button{font:inherit;font-weight:600;padding:5px 10px;border-radius:7px;border:1px solid #e2e7f0;' +
+      'background:#fff;color:#2563eb;cursor:pointer}' +
+      '.ui-pager button:hover:not([disabled]){background:#f2f6ff;border-color:#c7d6f5}' +
+      '.ui-pager button[disabled]{color:#a9b1c2;cursor:default;background:#f7f9fd}' +
+      '.ui-pager .hal{font-weight:600;color:#1f2532;white-space:nowrap}' +
+      '.ui-pager .info{white-space:nowrap}';
+    d.head.appendChild(s);
+  }
+
+  function pager(host, opt) {
+    host = sel(host);
+    if (!host) return;
+    opt = opt || {};
+    pasangGayaPager();
+    const total = Math.max(0, Number(opt.total) || 0);
+    const per = UKURAN.indexOf(Number(opt.per)) >= 0 ? Number(opt.per) : perPage();
+    const jml = Math.max(1, Math.ceil(total / per));
+    const page = Math.min(Math.max(1, Number(opt.page) || 1), jml);
+    const a = total ? (page - 1) * per + 1 : 0;
+    const b = Math.min(page * per, total);
+    const opsi = UKURAN.map(function (n) {
+      return '<option value="' + n + '"' + (n === per ? ' selected' : '') + '>' + n + '</option>';
+    }).join('');
+    host.innerHTML =
+      '<div class="ui-pager">' +
+        '<span class="info">' + (total ? a + '–' + b + ' dari ' + total + ' baris' : 'tidak ada baris') +
+          (opt.label ? ' · ' + opt.label : '') + '</span>' +
+        '<span class="gap"></span>' +
+        '<label>Baris <select data-pager-per>' + opsi + '</select></label>' +
+        '<button type="button" data-pager-go="' + (page - 1) + '"' + (page <= 1 ? ' disabled' : '') + '>‹ Sebelumnya</button>' +
+        '<span class="hal">Hal ' + page + ' / ' + jml + '</span>' +
+        '<button type="button" data-pager-go="' + (page + 1) + '"' + (page >= jml ? ' disabled' : '') + '>Berikutnya ›</button>' +
+      '</div>';
+    // label tidak aman disisipkan mentah: escape
+    if (opt.label) {
+      const el = $('.info', host);
+      if (el) el.textContent = (total ? a + '–' + b + ' dari ' + total + ' baris' : 'tidak ada baris') + ' · ' + String(opt.label);
+    }
+    $$('[data-pager-go]', host).forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const t = parseInt(btn.getAttribute('data-pager-go'), 10);
+        if (isFinite(t) && typeof opt.onPage === 'function') opt.onPage(Math.min(Math.max(1, t), jml), per);
+      });
+    });
+    const selPer = $('[data-pager-per]', host);
+    if (selPer) selPer.addEventListener('change', function () {
+      const n = perPage(parseInt(selPer.value, 10));
+      if (typeof opt.onPage === 'function') opt.onPage(1, n);
+    });
+  }
+
   /* ---------- toast (mandiri, tidak butuh CSS app) ---------- */
   let gayaToast = false;
   function pasangGayaToast() {
@@ -166,9 +249,11 @@
   ready(fit);
 
   w.UI = {
-    __v: '1.0.1',
+    __v: '1.1.0',
     ready: ready,
     toast: toast,
+    pager: pager,
+    perPage: perPage,
     menu: { toggle: toggleMenu, close: function () { tutupSemuaMenu(null); } },
     modal: { open: bukaModal, close: tutupModal },
     tabs: { select: function (host, key) { const h = sel(host); if (h) pilihTab(h, key); } },
