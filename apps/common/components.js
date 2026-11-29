@@ -101,10 +101,16 @@
    * Sisi tabel hanya digulir mendatar (.tscroll overflow-x).
    *
    *   UI.pager('#pager', { total: 57, per: UI.perPage(), page: 2,
+   *                        key: 'sp2d',                // opsional: ingat halaman per tabel
    *                        label: 'cari: xyz',          // opsional
    *                        onPage: (hal, per) => render(hal, per) })
+   *
+   * Untuk halaman dengan 2+ tabel: beri host berupa ELEMEN (bukan id ganda) dan `key`
+   * berbeda per tabel — tiap tabel punya halaman sendiri, preferensi ukuran halaman bersama.
    */
   const UKURAN = [10, 20, 50, 100];
+  const memoriHalaman = new Map(); // key -> halaman terakhir
+  const memoriUkuran = new Map();  // key -> baris/halaman (khusus tabel itu)
   function perPage(nilai) {
     const kunci = 'ui.perPage';
     if (nilai) { try { localStorage.setItem(kunci, String(nilai)); } catch (e) {} }
@@ -142,9 +148,12 @@
     opt = opt || {};
     pasangGayaPager();
     const total = Math.max(0, Number(opt.total) || 0);
-    const per = UKURAN.indexOf(Number(opt.per)) >= 0 ? Number(opt.per) : perPage();
+    const per = UKURAN.indexOf(Number(opt.per)) >= 0 ? Number(opt.per)
+      : (opt.key && memoriUkuran.has(opt.key) ? memoriUkuran.get(opt.key) : perPage());
     const jml = Math.max(1, Math.ceil(total / per));
-    const page = Math.min(Math.max(1, Number(opt.page) || 1), jml);
+    const awal = opt.page != null ? Number(opt.page)
+      : (opt.key && memoriHalaman.has(opt.key) ? memoriHalaman.get(opt.key) : 1);
+    const page = Math.min(Math.max(1, awal || 1), jml);
     const a = total ? (page - 1) * per + 1 : 0;
     const b = Math.min(page * per, total);
     const opsi = UKURAN.map(function (n) {
@@ -165,16 +174,51 @@
       const el = $('.info', host);
       if (el) el.textContent = (total ? a + '–' + b + ' dari ' + total + ' baris' : 'tidak ada baris') + ' · ' + String(opt.label);
     }
+    if (opt.key) memoriHalaman.set(opt.key, page);
     $$('[data-pager-go]', host).forEach(function (btn) {
       btn.addEventListener('click', function () {
         const t = parseInt(btn.getAttribute('data-pager-go'), 10);
-        if (isFinite(t) && typeof opt.onPage === 'function') opt.onPage(Math.min(Math.max(1, t), jml), per);
+        if (!isFinite(t)) return;
+        const tujuan = Math.min(Math.max(1, t), jml);
+        if (opt.key) memoriHalaman.set(opt.key, tujuan);
+        if (typeof opt.onPage === 'function') opt.onPage(tujuan, per);
       });
     });
     const selPer = $('[data-pager-per]', host);
     if (selPer) selPer.addEventListener('change', function () {
       const n = perPage(parseInt(selPer.value, 10));
+      if (opt.key) { memoriUkuran.set(opt.key, n); memoriHalaman.set(opt.key, 1); }
       if (typeof opt.onPage === 'function') opt.onPage(1, n);
+    });
+  }
+
+  /* Tabel lengkap siap pakai: potong baris + pager sekaligus.
+   *   UI.tabel({ host:'#pager-1', tbody:'#tb-1', rows, key:'pd', label,
+   *              render: (row, no) => '<tr>…</tr>',
+   *              after: (tbody) => { /* pasang handler *\/ } })
+   * Halaman dengan 2+ tabel: satu panggilan per tabel, `key` berbeda, host/tbody berbeda.
+   */
+  function tabel(o) {
+    o = o || {};
+    const tbody = sel(o.tbody), host = sel(o.host);
+    if (!tbody || !host) return;
+    const rows = o.rows || [];
+    const per = UKURAN.indexOf(Number(o.per)) >= 0 ? Number(o.per)
+      : (o.key && memoriUkuran.has(o.key) ? memoriUkuran.get(o.key) : perPage());
+    const jml = Math.max(1, Math.ceil(rows.length / per));
+    const awal = o.page != null ? Number(o.page)
+      : (o.key && memoriHalaman.has(o.key) ? memoriHalaman.get(o.key) : 1);
+    const page = Math.min(Math.max(1, awal || 1), jml);
+    const mulai = (page - 1) * per;
+    tbody.innerHTML = rows.slice(mulai, mulai + per)
+      .map(function (r, i) { return typeof o.render === 'function' ? o.render(r, mulai + i) : ''; }).join('');
+    if (o.key) memoriHalaman.set(o.key, page);
+    if (typeof o.after === 'function') o.after(tbody);
+    pager(host, {
+      total: rows.length, per: per, page: page, label: o.label,
+      onPage: function (hal, perBaru) {
+        tabel(Object.assign({}, o, { per: perBaru, page: hal }));
+      },
     });
   }
 
@@ -249,10 +293,11 @@
   ready(fit);
 
   w.UI = {
-    __v: '1.1.0',
+    __v: '1.2.0',
     ready: ready,
     toast: toast,
     pager: pager,
+    tabel: tabel,
     perPage: perPage,
     menu: { toggle: toggleMenu, close: function () { tutupSemuaMenu(null); } },
     modal: { open: bukaModal, close: tutupModal },

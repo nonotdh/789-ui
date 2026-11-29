@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><title>Uji 2 tabel + header freeze</title>
+<link rel="stylesheet" href="http://127.0.0.1:8093/assets/style.css?v=13">
+</head><body>
+<header><b>SP2D</b> <nav><a class="on" href="#">Uji</a></nav></header>
+<main>
+  <h1>Dua tabel dalam satu halaman</h1>
+  <div class="card model-card">
+    <h2 style="margin:12px 14px 6px">Tabel A — 57 baris</h2>
+    <div class="tscroll"><table class="compact" id="ta"><thead><tr><th>No</th><th>Uraian</th><th class="num">Nilai</th></tr></thead><tbody></tbody></table></div>
+    <div id="pa"></div>
+  </div>
+  <div class="card model-card" style="margin-top:16px">
+    <h2 style="margin:12px 14px 6px">Tabel B — 33 baris</h2>
+    <div class="tscroll"><table class="compact" id="tb"><thead><tr><th>No</th><th>Uraian</th><th class="num">Nilai</th></tr></thead><tbody></tbody></table></div>
+    <div id="pb"></div>
+  </div>
+  <div style="height:900px"></div>
+</main>
+<script src="http://127.0.0.1:8093/assets/components.js?v=5"></script>
+<script>
+const A = Array.from({length:57},(_,i)=>({n:'A-'+(i+1), v:(i+1)*1000}));
+const B = Array.from({length:33},(_,i)=>({n:'B-'+(i+1), v:(i+1)*250}));
+const r = (x,no)=>`<tr><td>${no+1}</td><td class="mono">${x.n}</td><td class="num mono">${x.v}</td></tr>`;
+UI.tabel({host:'#pa', tbody:'#ta tbody', rows:A, key:'ta', render:r});
+UI.tabel({host:'#pb', tbody:'#tb tbody', rows:B, key:'tb', render:r});
+</script>
+</body></html>
