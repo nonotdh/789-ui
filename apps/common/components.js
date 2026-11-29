@@ -222,6 +222,129 @@
     });
   }
 
+  /* Paginasi otomatis untuk tabel yang dirender sebagai HTML jadi (tanpa memanggil UI.tabel):
+   *   UI.pagerOtomatis('#main')
+   * Tabel yang barisnya lebih banyak dari ukuran halaman dipotong per halaman (baris lain
+   * disembunyikan), pager ditaruh tepat di bawah wadah .tscroll. Baris "belum ada data"
+   * (satu baris colspan) tidak diberi pager. `data-tanpa-pager` pada tabel = dilewati.
+   */
+  function pagerOtomatis(root) {
+    const akar = sel(root) || d;
+    $$('.tscroll', akar).forEach(function (w, idx) {
+      const t = w.querySelector('table.compact');
+      if (!t || !t.tBodies.length || t.hasAttribute('data-tanpa-pager')) return;
+      const tb = t.tBodies[0];
+      const baris = Array.prototype.slice.call(tb.rows);
+      if (!baris.length) return;
+
+      let host = w.nextElementSibling;
+      if (!host || !host.classList || !host.classList.contains('ui-pager-host')) {
+        host = d.createElement('div');
+        host.className = 'ui-pager-host';
+        w.parentNode.insertBefore(host, w.nextSibling);
+      }
+
+      const kunci = 'auto:' + idx + ':' + (t.tHead ? t.tHead.textContent.trim().slice(0, 40) : '');
+      const per = memoriUkuran.has(kunci) ? memoriUkuran.get(kunci) : perPage();
+      const halamanDiminta = memoriHalaman.has(kunci) ? memoriHalaman.get(kunci) : 1;
+      const jml = Math.max(1, Math.ceil(baris.length / per));
+      const page = Math.min(Math.max(1, halamanDiminta), jml);
+
+      if (baris.length <= per) {
+        baris.forEach(function (r) { r.style.display = ''; });
+        host.innerHTML = '';
+        host.style.display = 'none';
+        return;
+      }
+      host.style.display = '';
+      const mulai = (page - 1) * per;
+      baris.forEach(function (r, i) { r.style.display = i >= mulai && i < mulai + per ? '' : 'none'; });
+      pager(host, {
+        total: baris.length, per: per, page: page, key: kunci,
+        onPage: function () { pagerOtomatis(akar); },
+      });
+    });
+  }
+
+  /* ---------- header tabel melayang di bawah header aplikasi ----------
+   * `th{position:sticky}` TIDAK bisa menempel ke viewport karena `.tscroll`
+   * (overflow-x:auto) adalah scroll container: sticky-nya mengacu ke wadah itu yang
+   * tidak pernah digulir ke bawah. Karena itu judul kolom "dibekukan" dengan klon
+   * thead berposisi fixed di bawah header aplikasi, lebarnya disalin dari tabel asli
+   * dan digeser mengikuti scrollLeft tabel.
+   *
+   * UI.stickyHead() dipanggil: muat, resize, scroll, dan tiap kali tabel digambar ulang.
+   */
+  const kepala = new WeakMap(); // wadah .tscroll -> { bar, tabel }
+  function tinggiHeader() {
+    const h = $('header') || $('.topbar');
+    return h ? Math.round(h.getBoundingClientRect().height) : 0;
+  }
+
+  let gayaKepala = false;
+  function pasangGayaKepala() {
+    if (gayaKepala || $('style[data-ui-thead]')) return;
+    gayaKepala = true;
+    const s = d.createElement('style');
+    s.setAttribute('data-ui-thead', '');
+    s.textContent =
+      '.ui-thead{position:fixed;z-index:35;overflow:hidden;background:#f7f9fd;' +
+      'border-bottom:1px solid #e6ecf6;box-shadow:0 3px 8px -4px rgba(16,24,40,.28)}' +
+      '.ui-thead table.compact{margin:0;table-layout:fixed}' +
+      '.ui-thead table.compact th{box-shadow:none}';
+    d.head.appendChild(s);
+  }
+
+  function stickyHead() {
+    const daftar = $$('.tscroll');
+    if (!daftar.length) return;
+    pasangGayaKepala();
+    const batas = tinggiHeader();
+    daftar.forEach(function (w) {
+      const t = w.querySelector('table.compact');
+      let st = kepala.get(w);
+      if (!t || !t.tHead || !t.tHead.rows.length) {
+        if (st) { st.bar.remove(); kepala.delete(w); }
+        return;
+      }
+      if (!st || st.tabel !== t || !st.bar.isConnected) {
+        if (st) st.bar.remove();
+        const bar = d.createElement('div');
+        bar.className = 'ui-thead';
+        const tb = d.createElement('table');
+        tb.className = t.className;
+        tb.appendChild(t.tHead.cloneNode(true));
+        bar.appendChild(tb);
+        bar.style.display = 'none';
+        d.body.appendChild(bar);
+        st = { bar: bar, tabel: t };
+        kepala.set(w, st);
+      }
+      const r = w.getBoundingClientRect();
+      const hr = t.tHead.getBoundingClientRect();
+      const tampil = hr.top < batas && r.bottom > batas + 28;
+      st.bar.style.display = tampil ? 'block' : 'none';
+      if (!tampil) return;
+      const tb = st.bar.firstChild;
+      st.bar.style.top = batas + 'px';
+      st.bar.style.left = Math.round(r.left) + 'px';
+      st.bar.style.width = w.clientWidth + 'px';
+      st.bar.style.height = Math.round(hr.height) + 'px';
+      tb.style.width = Math.round(t.getBoundingClientRect().width) + 'px';
+      tb.style.transform = 'translateX(' + (-w.scrollLeft) + 'px)';
+      const asal = $$('th', t.tHead), salin = $$('th', tb.tHead);
+      salin.forEach(function (th, i) {
+        if (asal[i]) th.style.width = Math.round(asal[i].getBoundingClientRect().width) + 'px';
+      });
+    });
+  }
+
+  let rafKepala = 0;
+  function jadwalKepala() {
+    if (rafKepala) return;
+    rafKepala = requestAnimationFrame(function () { rafKepala = 0; stickyHead(); });
+  }
+
   /* ---------- toast (mandiri, tidak butuh CSS app) ---------- */
   let gayaToast = false;
   function pasangGayaToast() {
@@ -292,16 +415,25 @@
   w.addEventListener('load', fit);
   ready(fit);
 
+  /* judul kolom tabel dibekukan di bawah header aplikasi */
+  w.addEventListener('scroll', jadwalKepala, { passive: true });
+  w.addEventListener('resize', jadwalKepala);
+  d.addEventListener('scroll', jadwalKepala, { passive: true, capture: true }); // geser mendatar di .tscroll
+  new MutationObserver(jadwalKepala).observe(d.body, { childList: true, subtree: true });
+  ready(function () { stickyHead(); setTimeout(stickyHead, 120); });
+
   w.UI = {
-    __v: '1.2.0',
+    __v: '1.4.0',
     ready: ready,
     toast: toast,
     pager: pager,
     tabel: tabel,
+    pagerOtomatis: pagerOtomatis,
     perPage: perPage,
     menu: { toggle: toggleMenu, close: function () { tutupSemuaMenu(null); } },
     modal: { open: bukaModal, close: tutupModal },
     tabs: { select: function (host, key) { const h = sel(host); if (h) pilihTab(h, key); } },
-    fit: fit
+    fit: fit,
+    stickyHead: stickyHead
   };
 })(window, document);
