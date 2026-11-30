@@ -113,3 +113,8 @@ body[data-authed="0"] header,body[data-authed="0"] main{display:none}
 
 /* angka besar tidak terpotong ke baris baru */
 .big{white-space:nowrap}
+
+/* --- modal panjang: digulir di dalam kartu, tombol aksi selalu terlihat --- */
+.modal{overflow-y:auto;overscroll-behavior:contain}
+.modal .card{max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:auto}
+.modal .card>div:last-child:not(.hidden){position:sticky;bottom:-16px;z-index:2;background:#fff;margin:12px -16px -16px;padding:12px 16px;border-top:1px solid #e2e7f0;box-shadow:0 -6px 10px -8px rgba(20,30,60,.25)}

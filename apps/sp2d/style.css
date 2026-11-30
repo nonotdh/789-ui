@@ -134,9 +134,11 @@ button.mini.ghost{background:#eef2f9;color:#33405c;border:1px solid #dbe3f1}
 .grid .card .hint{display:block;margin-bottom:4px}
 .alert.warn{background:#fffbeb;border-color:#fde68a;color:#92400e}
 .alert.ok{background:#e9f7ee;border-color:#b7e0c6;color:#1c6b3a}
-.modal{position:fixed;inset:0;background:rgba(17,24,39,.45);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px}
+.modal{position:fixed;inset:0;background:rgba(17,24,39,.45);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px;overflow-y:auto;overscroll-behavior:contain}
 .modal.hidden{display:none}
-.modal .card{max-width:520px;width:100%;margin:0}
+/* isi modal panjang (mis. pratinjau kirim SRIKANDI) digulir DI DALAM kartu, tombol aksi selalu terlihat */
+.modal .card{max-width:520px;width:100%;margin:auto;max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.modal .card>div:last-child:not(.hidden){position:sticky;bottom:-16px;z-index:2;background:#fff;margin:12px -16px -16px;padding:12px 16px;border-top:1px solid #e2e7f0;box-shadow:0 -6px 10px -8px rgba(20,30,60,.25)}
 .modal h2{margin-top:0}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
 .foot{color:#6b7488;font-size:12px;padding:8px 2px}
