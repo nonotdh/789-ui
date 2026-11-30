@@ -356,7 +356,7 @@
       '.ui-toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9999;' +
       'max-width:90vw;padding:10px 14px;border-radius:8px;font:500 14px/1.45 -apple-system,Segoe UI,Roboto,Arial,sans-serif;' +
       'background:#e9f7ee;border:1px solid #b7e0c6;color:#1c6b3a;box-shadow:0 6px 24px rgba(20,30,60,.15);' +
-      'opacity:0;transition:opacity .18s ease,transform .18s ease}' +
+      'opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease}' +
       '.ui-toast.on{opacity:1;transform:translateX(-50%) translateY(-2px)}' +
       '.ui-toast.err{background:#fdecec;border-color:#f3c2c2;color:#a32626}' +
       '.ui-toast.warn{background:#fff7e6;border-color:#f0d9a8;color:#8a5a00}';
