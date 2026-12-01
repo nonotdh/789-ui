@@ -91,6 +91,8 @@ dialog::backdrop{background:rgba(17,24,39,.45)}
 .dialog-form .row.right{justify-content:flex-end}
 
 /* --- kotak tampilkan key --- */
+.keycopy{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.keycopy button{padding:2px 7px;font-size:12px;line-height:1.4}
 .key-box{display:flex;gap:8px;align-items:center;background:#f7f9fd;border:1px solid #e2e7f0;border-radius:8px;padding:10px 12px;margin:12px 0}
 .key-box code{background:transparent;padding:0;font-size:13.5px;word-break:break-all;user-select:all;color:#161b26}
 
