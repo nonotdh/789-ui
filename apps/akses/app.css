@@ -1,0 +1,71 @@
+/* Akses Model — tambahan di atas style.css template 789 (gaya App Console) */
+[hidden]{display:none!important}
+
+/* ---- navbar melayang (floating pill) ala App Console ---- */
+/* header sticky berlatar warna halaman penuh (menutup celah) + kartu melayang di dalamnya */
+header{position:sticky;top:0;z-index:40;display:block;margin:0;padding:10px 16px 0;
+  background:#f5f7fb;border:0;box-shadow:none;flex-wrap:nowrap;gap:0}
+.hdr-inner{display:flex;align-items:center;gap:10px;padding:8px 12px;
+  background:rgba(255,255,255,.94);border:1px solid #e2e7f0;border-radius:14px;
+  box-shadow:0 8px 22px rgba(20,30,60,.10);
+  -webkit-backdrop-filter:saturate(160%) blur(10px);backdrop-filter:saturate(160%) blur(10px)}
+.kiri{display:flex;align-items:center;gap:10px;min-width:0}
+.hdr-kanan{margin-left:auto;display:flex;align-items:center;gap:8px;min-width:0}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;color:#161b26;text-decoration:none;letter-spacing:0;min-width:0}
+.brand:hover{text-decoration:none}
+.brand .logo{display:inline-flex;width:30px;height:30px;flex:0 0 30px;align-items:center;justify-content:center;
+  border-radius:8px;background:#2563eb;color:#fff;font-size:12px;font-weight:700;letter-spacing:.2px}
+.brand-txt{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#userNama{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.menu-wrap{position:relative;flex:0 0 auto}
+.hamb{display:inline-flex;align-items:center;justify-content:center;background:#eef1f7;border:1px solid #dde4f0;
+  border-radius:8px;width:36px;height:34px;font-size:18px;line-height:1;color:#3c465c;cursor:pointer;padding:0;font-weight:400}
+.hamb:hover{background:#e2e8f3}
+.hamb[aria-expanded="true"]{background:#dbe7ff;border-color:#7fa8ec;color:#1749a8}
+.icon-btn{width:34px;height:34px;border-radius:50%;padding:0}
+
+/* dropdown (menimpa .menu-pop 789) */
+.menu-pop{position:absolute;top:calc(100% + 8px);left:0;min-width:220px;background:#fff;border:1px solid #dde4f0;
+  border-radius:10px;box-shadow:0 10px 30px rgba(15,23,42,.12);padding:6px;z-index:80;
+  display:flex;flex-direction:column;gap:2px}
+.menu-pop.kanan{left:auto;right:0}
+.menu-pop a,.menu-pop button{display:block;width:100%;text-align:left;padding:9px 10px;border-radius:7px;
+  font-size:14px;color:#1f2532;text-decoration:none;background:none;border:0;cursor:pointer;font-family:inherit;font-weight:500}
+.menu-pop a:hover,.menu-pop button:hover{background:#f1f5fb;text-decoration:none}
+.menu-pop a.on{background:#2563eb;color:#fff}
+.menu-pop a.on:hover{background:#1749a8}
+.dd-nama{padding:8px 10px;font-size:13px;color:#6b7488;border-bottom:1px solid #e7ecf5;margin-bottom:4px;
+  display:flex;flex-direction:column;gap:1px;min-width:0}
+.dd-nama strong{color:#161b26;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#user-menu a#logout{color:#b03636;font-weight:600}
+#user-menu a#logout:hover{background:#fdecec;color:#a32626}
+
+main{max-width:1080px;margin:0 auto;padding:14px 22px 22px}
+
+/* ---- layar login (kartu + logo, tanpa top bar) ---- */
+.login-box{width:100%;max-width:380px;margin:9vh auto 0;display:flex;flex-direction:column;align-items:center;gap:14px}
+.login-brand{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:700;color:#161b26}
+.login-brand .logo{display:inline-flex;width:34px;height:34px;align-items:center;justify-content:center;
+  border-radius:9px;background:#2563eb;color:#fff;font-size:13.5px;font-weight:700;letter-spacing:.2px}
+.login-box .card.login{width:100%;max-width:none;margin:0}
+.login-box .card.login h2{margin:0 0 6px;font-size:17px;color:#161b26}
+.login-box .card.login .hint{margin:0 0 12px}
+.login-box label{display:block;margin:10px 0;font-size:13px;color:#3c465c}
+.login-box label input{display:block;width:100%;margin-top:4px;padding:8px 10px;border:1px solid #dde4f0;
+  border-radius:7px;font-size:14px}
+.login-aksi{margin:14px 0 0}
+.login-aksi button{width:100%}
+
+@media(max-width:700px){
+  header{padding:8px 8px 0}
+  .hdr-inner{padding:7px 10px;border-radius:12px;gap:8px}
+  .kiri{gap:8px}
+  .hdr-kanan{gap:6px}
+  #userNama{max-width:30vw}
+  main{padding:12px 12px 18px}
+}
+@media(max-width:420px){
+  .brand-txt{font-size:14px}
+  #userNama{display:none}
+}

@@ -8,13 +8,17 @@
         {
           "src": "apps/common/components.js",
           "dest": "/home/ubuntu/docker/akses-app/app/public/assets/components.js"
+        },
+        {
+          "src": "apps/akses/app.css",
+          "dest": "/home/ubuntu/docker/akses-app/app/public/assets/app.css"
         }
       ]
     },
     "dash": {
       "src": "apps/dash/style.css",
       "dest": "/home/ubuntu/docker/dashboard-app/app/public/assets/style.css",
-      "note": "dimuat di layout.php sebagai /assets/style.css?v=12",
+      "note": "dimuat di layout.php sebagai /dash/assets/style.css?v=14 (APP_BASE=/dash)",
       "extra": [
         {
           "src": "apps/common/components.js",
@@ -25,7 +29,7 @@
     "sp2d": {
       "src": "apps/sp2d/style.css",
       "dest": "/home/ubuntu/docker/sp2d-app/app/public/assets/style.css",
-      "note": "dimuat di layout.php sebagai /assets/style.css?v=6",
+      "note": "dimuat di layout.php sebagai /sp2d/assets/style.css?v=16 (APP_BASE=/sp2d)",
       "extra": [
         {
           "src": "apps/common/components.js",
