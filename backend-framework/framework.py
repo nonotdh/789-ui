@@ -265,7 +265,11 @@ class BaseHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(raw)))
         self.end_headers()
         if self.command != "HEAD":
-            self.wfile.write(raw)
+            try:
+                self.wfile.write(raw)
+            except (BrokenPipeError, ConnectionResetError):
+                # klien memutus koneksi di tengah balasan — wajar, bukan error server
+                self.close_connection = True
 
     def _json(self, code, obj, cookie=None):
         raw = json.dumps(obj, ensure_ascii=False, default=str).encode()
