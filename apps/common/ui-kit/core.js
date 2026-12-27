@@ -1,0 +1,306 @@
+/* ============================================================
+ * ui-kit / core.js — perilaku UI generik gaya 789 / App Console
+ *
+ * Sumber kebenaran: diekstrak dari app-console app.js (bagian
+ * generik: api, formatter, salin, bukaModal/tutupModal, penampil
+ * PDF pdf.js, header tabel beku thead-beku).
+ *
+ * Berkas ini MANDIRI: tidak bergantung pada variabel global milik
+ * app. Konfigurasi lewat window.UIKIT (sebelum core.js dimuat):
+ *
+ *   window.UIKIT = {
+ *     base: '/console',          // path aplikasi (default: pathname tanpa index.html)
+ *     token: () => TOKEN,        // fungsi mengembalikan bearer token (opsional)
+ *     tokenNama: 'ac_token',     // nama kunci storage untuk fallback token
+ *     on401: () => keluarLokal() // dipanggil saat API balas 'belum masuk'
+ *   };
+ *
+ * API yang diekspos: window.UIKIT.api, .esc, .rp, .num, .pendek,
+ * .salin, .bukaModal, .tutupModal, .pdfTampil, .pdfJsMuat, .theadBeku.
+ * ============================================================ */
+(function (w, d) {
+  'use strict';
+  if (w.UIKIT && w.UIKIT.__v) return;
+
+  var cfg = w.UIKIT || {};
+  function CONF(k, def) { return cfg[k] !== undefined ? cfg[k] : def; }
+
+  /* ---------- base / token ---------- */
+  var base = CONF('base', d.location.pathname.replace(/\/index\.html$/, '').replace(/\/$/, ''));
+  var tokenNama = CONF('tokenNama', 'ac_token');
+  function token() {
+    if (typeof cfg.token === 'function') return cfg.token();
+    try { return d.localStorage.getItem(tokenNama) || d.sessionStorage.getItem(tokenNama) || ''; }
+    catch (e) { return ''; }
+  }
+
+  /* ---------- formatter ---------- */
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function rp(v) { var n = Number(v); return isNaN(n) ? esc(v) : 'Rp\u00A0' + n.toLocaleString('id-ID', { maximumFractionDigits: 2 }); }
+  function num(v) { var n = Number(v); return isNaN(n) ? esc(v) : n.toLocaleString('id-ID', { maximumFractionDigits: 2 }); }
+  function pendek(s) { return String(s == null ? '' : s).replace(/^https?:\/\//, '').replace(/\/$/, ''); }
+
+  /* ---------- api ---------- */
+  function api(path, opts) {
+    opts = opts || {};
+    var h = { 'Accept': 'application/json' };
+    if (opts.body) h['Content-Type'] = 'application/json';
+    var t = token();
+    if (t) h['Authorization'] = 'Bearer ' + t;
+    return fetch(base + path, {
+      method: opts.method || 'GET', headers: h,
+      body: opts.body ? JSON.stringify(opts.body) : undefined, credentials: 'same-origin'
+    })
+      .then(function (r) { return r.json().catch(function () { return { ok: false, error: 'balasan bukan JSON' }; }); })
+      .then(function (dd) {
+        if (dd && dd.error === 'belum masuk' && !opts.tenang) {
+          var f = CONF('on401', null);
+          if (f) f();
+        }
+        return dd;
+      });
+  }
+
+  /* ---------- salin (clipboard) ---------- */
+  function salinManual(teks, beres) {
+    var ta = d.createElement('textarea');
+    ta.value = teks; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    d.body.appendChild(ta); ta.select();
+    try { d.execCommand('copy'); } catch (e) { /* abaikan */ }
+    ta.remove(); if (beres) beres();
+  }
+  function salin(teks, tombol) {
+    var beres = function () {
+      if (tombol) { var t = tombol.textContent; tombol.textContent = 'tersalin ✓'; setTimeout(function () { tombol.textContent = t; }, 1200); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(teks).then(beres).catch(function () { salinManual(teks, beres); });
+    } else salinManual(teks, beres);
+  }
+
+  /* ---------- modal ---------- */
+  function bukaModal(judul, isi, lebar) {
+    tutupModal();
+    var wrap = d.createElement('div');
+    wrap.id = 'modalWrap';
+    wrap.className = 'modal-overlay';
+    wrap.innerHTML =
+      '<div class="modal-box' + (lebar === 'pdf' ? ' lebar penuh' : lebar ? ' lebar' : '') +
+      '" role="dialog" aria-modal="true" aria-label="' + esc(judul) + '">' +
+      '<div class="modal-head"><h3>' + esc(judul) + '</h3>' +
+      '<button type="button" class="hamb icon-btn" id="btnTutupModal" aria-label="Tutup">&#10005;</button></div>' +
+      '<div class="modal-body">' + isi + '</div></div>';
+    d.body.appendChild(wrap);
+    wrap.addEventListener('click', function (e) { if (e.target === wrap) tutupModal(); });
+    wrap.querySelector('#btnTutupModal').addEventListener('click', tutupModal);
+    return wrap;
+  }
+  function tutupModal() {
+    var wrap = d.getElementById('modalWrap');
+    if (wrap) wrap.remove();
+  }
+
+  /* ---------- penampil PDF (pdf.js) ---------- */
+  var PDFJS_DIR = CONF('pdfjsDir', 'assets/vendor/pdfjs/');
+  var PDFJS_V = '?v=1';
+  var PDFJS_SIAP = null;
+  function pdfJsMuat() {
+    if (PDFJS_SIAP) return PDFJS_SIAP;
+    PDFJS_SIAP = new Promise(function (ok, gagal) {
+      if (w.pdfjsLib) { ok(w.pdfjsLib); return; }
+      var sc = d.createElement('script');
+      sc.src = PDFJS_DIR + 'pdf.min.js' + PDFJS_V;
+      sc.onload = function () {
+        try { w.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_DIR + 'pdf.worker.min.js' + PDFJS_V; }
+        catch (e) { /* abaikan */ }
+        ok(w.pdfjsLib);
+      };
+      sc.onerror = function () { gagal(new Error('gagal memuat pdf.js')); };
+      d.head.appendChild(sc);
+    });
+    return PDFJS_SIAP;
+  }
+
+  function pdfTampil(url, wadah, judul) {
+    wadah.innerHTML = '<p class="hint">Memuat dokumen…</p>';
+    pdfJsMuat()
+      .then(function (lib) {
+        return fetch(url, { credentials: 'same-origin' })
+          .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
+          .then(function (b) { return lib.getDocument({ data: new Uint8Array(b) }).promise; });
+      })
+      .then(function (doc) {
+        var zoom = { v: 1 };
+        var bar = d.createElement('div');
+        bar.className = 'pdf-bar';
+        bar.innerHTML =
+          '<span class="hint">' + doc.numPages + ' halaman' + (judul ? ' · ' + esc(judul) : '') + '</span>' +
+          '<span class="aksi-sel">' +
+          '<button type="button" class="mini ghost" data-z="-1" title="Perkecil">−</button>' +
+          '<span class="hint" data-zlabel title="Ukuran tampilan">100%</span>' +
+          '<button type="button" class="mini ghost" data-z="1" title="Perbesar">+</button>' +
+          '<a class="mini ghost" href="' + esc(url) + '" target="_blank" rel="noopener" ' +
+          'title="Buka dokumen di tab baru (penampil PDF browser)">Buka</a>' +
+          '<a class="mini ghost" href="' + esc(url) + '" download>Unduh</a>' +
+          '</span>';
+        var kanvas = d.createElement('div');
+        kanvas.className = 'pdf-kanvas';
+        wadah.innerHTML = '';
+        wadah.appendChild(bar);
+        wadah.appendChild(kanvas);
+
+        function gambar() {
+          kanvas.textContent = '';
+          var lebarCss = Math.max(240, kanvas.clientWidth || wadah.clientWidth || 320);
+          var dpr = Math.min(2, w.devicePixelRatio || 1);
+          var lebih = Math.min(zoom.v, 2);
+          for (var no = 1; no <= doc.numPages; no++) {
+            (function (hal) {
+              var c = d.createElement('canvas');
+              c.className = 'pdf-hal';
+              c.style.width = (zoom.v * 100) + '%';
+              c.style.maxWidth = 'none';
+              c.style.height = 'auto';
+              kanvas.appendChild(c);
+              doc.getPage(hal).then(function (pg) {
+                var dasar = pg.getViewport({ scale: 1 });
+                var vp = pg.getViewport({ scale: (lebarCss * dpr * lebih) / dasar.width });
+                c.width = Math.round(vp.width);
+                c.height = Math.round(vp.height);
+                return pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+              }).catch(function (e) {
+                var errEl = d.createElement('div');
+                errEl.className = 'alert warn';
+                errEl.textContent = 'Halaman ' + hal + ': ' + e.message;
+                if (c.parentNode) c.parentNode.replaceChild(errEl, c);
+                else c.replaceWith(errEl);
+              });
+            })(no);
+          }
+          var lab = bar.querySelector('[data-zlabel]');
+          if (lab) lab.textContent = Math.round(zoom.v * 100) + '%';
+        }
+        Array.prototype.forEach.call(bar.querySelectorAll('[data-z]'), function (b) {
+          b.addEventListener('click', function () {
+            zoom.v = Math.min(3, Math.max(0.5, zoom.v + Number(b.dataset.z) * 0.25));
+            gambar();
+          });
+        });
+        gambar();
+      })
+      .catch(function (e) {
+        wadah.innerHTML =
+          '<div class="alert err">Gagal menampilkan PDF: ' + esc(e.message) + '</div>' +
+          '<p class="hint">Berkas tetap bisa dibuka lewat tombol <b>Unduh</b> atau ' +
+          '<a href="' + esc(url) + '" target="_blank" rel="noopener">tab baru</a>.</p>';
+      });
+  }
+
+  /* ---------- header tabel beku (thead-beku) ---------- */
+  function theadBekuPasang() {
+    if (w.__theadBeku) return;
+    w.__theadBeku = 1;
+    var MAP = new WeakMap();
+    var timer = null, rafId = null, rafLast = 0, tampilN = 0;
+
+    function navBawah() { var h = d.querySelector('header'); return h ? h.getBoundingClientRect().bottom : 0; }
+    function boleh(ts) { return !ts.closest('.modal-overlay, .modal-box, .modal-body'); }
+    function buat(ts) {
+      var tabel = ts.querySelector('table');
+      if (!tabel || !tabel.tHead || !tabel.tHead.rows.length) return null;
+      var box = d.createElement('div');
+      box.className = 'thead-beku';
+      box.__ts = ts; box.__tabel = tabel;
+      var klon = d.createElement('table');
+      klon.className = (tabel.className || '') + ' thead-beku-tbl';
+      klon.style.tableLayout = 'fixed';
+      klon.appendChild(tabel.tHead.cloneNode(true));
+      box.appendChild(klon);
+      d.body.appendChild(box);
+      var f = { ts: ts, tabel: tabel, box: box, klon: klon };
+      MAP.set(ts, f);
+      return f;
+    }
+    function samakan(f) {
+      var thAsli = f.tabel.tHead.rows[0], thKlon = f.klon.tHead.rows[0];
+      var n = Math.min(thAsli.cells.length, thKlon.cells.length), total = 0;
+      for (var i = 0; i < n; i++) {
+        var ww = Math.round(thAsli.cells[i].getBoundingClientRect().width);
+        thKlon.cells[i].style.width = ww + 'px';
+        total += ww;
+      }
+      f.klon.style.width = total + 'px';
+      var r = f.ts.getBoundingClientRect();
+      f.box.style.left = r.left + 'px';
+      f.box.style.width = r.width + 'px';
+      f.box.style.top = navBawah() + 'px';
+      f.klon.style.transform = 'translateX(' + (-f.ts.scrollLeft) + 'px)';
+    }
+    function sapu() {
+      d.querySelectorAll('.thead-beku').forEach(function (box) {
+        var ts = box.__ts;
+        var hidup = ts && ts.isConnected && boleh(ts) && box.__tabel === ts.querySelector('table');
+        if (!hidup) box.remove();
+      });
+    }
+    function loop(t) {
+      rafId = null;
+      if (tampilN <= 0) return;
+      if (t - rafLast >= 90) { rafLast = t; segarkan(); if (tampilN <= 0) return; }
+      rafId = w.requestAnimationFrame(loop);
+    }
+    function jaga() { if (rafId == null && tampilN > 0 && w.requestAnimationFrame) rafId = w.requestAnimationFrame(loop); }
+    function jadwalkan() { if (timer) return; timer = setTimeout(segarkan, 40); }
+    function segarkan() {
+      timer = null;
+      var limit = navBawah();
+      tampilN = 0;
+      sapu();
+      d.querySelectorAll('.tscroll').forEach(function (ts) {
+        var tabel = ts.querySelector('table');
+        if (!tabel || !tabel.tHead || !tabel.tHead.rows.length || !boleh(ts)) return;
+        var f = MAP.get(ts);
+        if (!f || !f.box.isConnected || f.tabel !== tabel) {
+          if (f && f.box.parentNode) f.box.parentNode.removeChild(f.box);
+          f = buat(ts);
+          if (!f) return;
+        }
+        var r = tabel.getBoundingClientRect();
+        var tampil = r.width > 0 && r.top < limit && r.bottom > limit + 48;
+        f.box.style.display = tampil ? 'block' : 'none';
+        if (tampil) { samakan(f); tampilN++; }
+      });
+      jaga();
+    }
+
+    w.addEventListener('scroll', jadwalkan, { passive: true, capture: true });
+    w.addEventListener('resize', jadwalkan);
+    w.addEventListener('load', jadwalkan);
+    w.addEventListener('pageshow', jadwalkan);
+    d.addEventListener('visibilitychange', jadwalkan);
+    ['wheel', 'touchmove'].forEach(function (ev) { w.addEventListener(ev, jadwalkan, { passive: true }); });
+    if (w.MutationObserver) {
+      var main = d.querySelector('main');
+      if (main) new MutationObserver(jadwalkan).observe(main, { childList: true, subtree: true });
+      new MutationObserver(jadwalkan).observe(d.body, { childList: true });
+    }
+    w.addEventListener('hashchange', function () {
+      d.querySelectorAll('.thead-beku').forEach(function (b) { b.style.display = 'none'; });
+      jadwalkan();
+      setTimeout(function () { sapu(); jaga(); }, 60);
+    });
+  }
+
+  /* ---------- ekspos ---------- */
+  w.UIKIT = {
+    __v: '1.0.0',
+    api: api, esc: esc, rp: rp, num: num, pendek: pendek,
+    salin: salin, bukaModal: bukaModal, tutupModal: tutupModal,
+    pdfTampil: pdfTampil, pdfJsMuat: pdfJsMuat,
+    theadBekuPasang: theadBekuPasang
+  };
+})(window, document);

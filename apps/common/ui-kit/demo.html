@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ui-kit — demo</title>
+<link rel="stylesheet" href="../style.css?v=1">
+<link rel="stylesheet" href="core.css?v=1">
+<style>
+  body{padding:20px}
+  .kipas{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+  .demo-seksi{margin:0 0 28px}
+  .demo-seksi > h2{border-bottom:1px solid #e2e7f0;padding-bottom:8px;font-size:16px}
+</style>
+</head>
+<body data-authed="1">
+<header>
+  <div class="hdr-inner">
+    <div class="kiri">
+      <div class="menu-wrap">
+        <button class="hamb" id="demoNav" aria-label="Menu">☰</button>
+        <div class="dropdown" id="demoNavDD" hidden>
+          <a href="#/" class="on">Beranda</a><a href="#/a">Halaman A</a><a href="#/b">Halaman B</a>
+        </div>
+      </div>
+      <a class="brand" href="#/"><span class="logo">AC</span><span class="brand-txt">App Demo</span></a>
+    </div>
+    <div class="hdr-kanan">
+      <span class="hint">Pajar W.</span>
+      <div class="menu-wrap">
+        <button class="hamb icon-btn" id="demoUser" aria-label="Akun">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-1.6a4.4 4.4 0 0 0-4.4-4.4H8.4A4.4 4.4 0 0 0 4 19.4V21"/><circle cx="12" cy="7.2" r="3.8"/></svg>
+        </button>
+        <div class="dropdown kanan" id="demoUserDD" hidden>
+          <div class="dd-nama">admin</div>
+          <a href="#/akun">Ganti sandi</a>
+          <button type="button">Keluar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<h1>ui-kit — demo komponen</h1>
+<p class="hint">Framework UI generik gaya 789 / App Console. Sumber: <code>core.css</code> + <code>core.js</code>.</p>
+
+<section class="demo-seksi">
+  <h2>Header melayang (floating)</h2>
+  <p class="hint">Header di atas sticky; scroll halaman untuk melihat tabel beku.</p>
+</section>
+
+<section class="demo-seksi">
+  <h2>Badge, tombol, chip</h2>
+  <div class="kipas">
+    <div class="card">
+      <h3>Badge</h3>
+      <p><span class="badge">netral</span> <span class="badge ok">ok</span> <span class="badge warn">warn</span> <span class="badge baca">baca</span></p>
+      <p>badge teks panjang tanpa spasi <span class="badge warn">belum diisi</span> menempel</p>
+    </div>
+    <div class="card">
+      <h3>Tombol</h3>
+      <p><button class="mini">mini</button> <button class="mini danger">danger</button> <a href="#" class="mini ghost">ghost</a></p>
+      <p><a href="#" class="btn">btn utama</a> <button class="cmd-btn">cmd-btn</button> <button class="cmd-btn tulis">tulis</button></p>
+    </div>
+    <div class="card">
+      <h3>Chip</h3>
+      <div class="chip-daftar">
+        <span class="chip">Tujuan A <button class="chip-x" title="Hapus">×</button></span>
+        <span class="chip">Tujuan B <button class="chip-x" title="Hapus">×</button></span>
+        <label class="chip-cek"><input type="checkbox"> pilih ini</label>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="demo-seksi">
+  <h2>Form</h2>
+  <div class="card">
+    <div class="form-grid">
+      <label>Nama<input value="Dinas Pendidikan"></label>
+      <label>Tahun<select><option>2026</option><option>2027</option></select></label>
+      <label>Keterangan<textarea rows="2"></textarea></label>
+    </div>
+    <div class="form-aksi"><button>Simpan</button><button class="ghost">Batal</button></div>
+  </div>
+</section>
+
+<section class="demo-seksi">
+  <h2>Sub-nav & tab</h2>
+  <div class="subnav"><a href="#" class="sub on">Ringkasan</a><a href="#" class="sub">Data</a><a href="#" class="sub">Pengaturan</a></div>
+  <div class="tabs"><button class="tab" data-tab="a" onclick="UIKIT.tabDemo('a')">Tab A</button><button class="tab on" data-tab="b" onclick="UIKIT.tabDemo('b')">Tab B</button></div>
+</section>
+
+<section class="demo-seksi">
+  <h2>Modal</h2>
+  <button class="mini" onclick="UIKIT.bukaModal('Contoh modal', '<div class=&quot;form-grid&quot;><label>Nama<input></label><label>Tahun<select><option>2027</option></select></label></div><div class=&quot;form-aksi&quot;><button>Simpan</button></div>')">Buka modal</button>
+  <button class="mini" onclick="UIKIT.bukaModal('PDF (demo)', '<div id=&quot;pdfDemo&quot;></div>', 'pdf')">Buka modal PDF</button>
+  <div id="pdfTarget" style="border:1px dashed #cbd5e1;border-radius:8px;padding:8px;margin-top:10px;min-height:60px"></div>
+  <p class="hint">— render PDF di wadah ini (butuh pdfjs vendor): <button class="mini" onclick="UIKIT.pdfDemo()">Tampilkan PDF</button></p>
+</section>
+
+<section class="demo-seksi">
+  <h2>Tabel + header beku</h2>
+  <div class="tscroll">
+    <table class="compact" id="demoTabel">
+      <thead><tr><th>KODE</th><th>NAMA</th><th>NILAI</th><th>STATUS</th></tr></thead>
+      <tbody id="demoTbody"></tbody>
+    </table>
+  </div>
+</section>
+
+<script>
+window.UIKIT = { pdfjsDir: 'vendor/pdfjs/' };
+</script>
+<script src="core.js?v=1"></script>
+<script>
+(function () {
+  var K = window.UIKIT;
+
+  // dropdown demo
+  function toggleDD(btn, dd) { dd.hidden = !dd.hidden; }
+  document.getElementById('demoNav').addEventListener('click', function (e) { e.stopPropagation(); toggleDD(this, document.getElementById('demoNavDD')); });
+  document.getElementById('demoUser').addEventListener('click', function (e) { e.stopPropagation(); toggleDD(this, document.getElementById('demoUserDD')); });
+  document.addEventListener('click', function (e) { if (!e.target.closest('.menu-wrap')) { document.getElementById('demoNavDD').hidden = true; document.getElementById('demoUserDD').hidden = true; } });
+
+  // isi tabel demo
+  var tb = document.getElementById('demoTbody');
+  var nama = ['Dinas Pendidikan','Dinas Kesehatan','Badan Keuangan','Bappeda','Dinas PU','Dinas Sosial','Dinas Perhubungan','Sekretariat Daerah'];
+  for (var i = 0; i < 40; i++) {
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + (i + 1) + '.1.2.3</td><td>' + nama[i % nama.length] + ' ' + (i + 1) + '</td><td class="num">' + K.num((i + 1) * 125000000) + '</td><td><span class="badge ' + (i % 3 === 0 ? 'ok' : i % 3 === 1 ? 'warn' : '') + '">' + (i % 3 === 0 ? 'aktif' : i % 3 === 1 ? 'pending' : 'netral') + '</span></td>';
+    tb.appendChild(tr);
+  }
+
+  // tab demo
+  K.tabDemo = function (k) {
+    document.querySelectorAll('.tab').forEach(function (t) { t.classList.toggle('on', t.dataset.tab === k); });
+  };
+
+  // render PDF demo (wadah kosong default)
+  K.pdfDemo = function () {
+    // contoh PDF kecil dibuat inline (1 halaman "Halo")
+    var b64 = 'JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZwogL1BhZ2VzIDIgMCBSCj4+CmVuZG9iagoyIDAgb2JqCjw8IC9UeXBlIC9QYWdlcwogL0tpZHMgWzMgMCBSXQogL0NvdW50IDEKPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UKIC9QYXJlbnQgMiAwIFIKIC9NZWRpYUJveCBbMCAwIDI0MiA0ODBdCiAvQ29udGVudHMgNCAwIFIKPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCA0NQo+PgpzdHJlYW0KQlQKIC9GMSAxOCBUZgogNzIgMjQwIFRkCiAoIEhhbG8gVUkgS2l0ICkgVGoKRVQKZW5kc3RyZWFtCmVuZG9iago1IDAgb2JqCjw8IC9UeXBlIC9Gb250CiAvU3VidHlwZSAvVHlwZTEKIC9CYXNlRm9udCAvSGVsdmV0aWNhCj4+CmVuZG9iagp4cmVmCjAgNgowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMDkgMDAwMDAgbiAKMDAwMDAwMDA1OCAwMDAwMCBuIAowMDAwMDAwMTExIDAwMDAwIG4gCjAwMDAwMDAxOTkgMDAwMDAgbiAKMDAwMDAwMDI3MCAwMDAwMCBuIAp0cmFpbGVyCjw8IC9TaXplIDYKIC9Sb290IDEgMCBSCj4+CnN0YXJ0eHJlZgozMzAKJSVFT0Y=';
+    var bin = atob(b64), arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    var blob = new Blob([arr], { type: 'application/pdf' });
+    var url = URL.createObjectURL(blob);
+    K.pdfTampil(url, document.getElementById('pdfTarget'), 'demo.pdf');
+  };
+
+  // aktifkan header tabel beku
+  K.theadBekuPasang();
+})();
+</script>
+</body>
+</html>
