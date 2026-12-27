@@ -299,7 +299,7 @@
   w.UIKIT = {
     __v: '1.0.0',
     api: api, esc: esc, rp: rp, num: num, pendek: pendek,
-    salin: salin, bukaModal: bukaModal, tutupModal: tutupModal,
+    salin: salin, salinManual: salinManual, bukaModal: bukaModal, tutupModal: tutupModal,
     pdfTampil: pdfTampil, pdfJsMuat: pdfJsMuat,
     theadBekuPasang: theadBekuPasang
   };
