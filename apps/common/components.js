@@ -276,6 +276,18 @@
    * UI.stickyHead() dipanggil: muat, resize, scroll, dan tiap kali tabel digambar ulang.
    */
   const kepala = new WeakMap(); // wadah .tscroll -> { bar, tabel }
+  const semuaBar = new Set();   // SEMUA klon yang masih menempel di body
+  // Buang klon yatim: tabel asalnya sudah tidak ada di DOM (mis. pindah modul via hash,
+  // #main digambar ulang). Tanpa ini header tabel halaman sebelumnya tetap terkunci di layar.
+  function bersihkanBar() {
+    semuaBar.forEach(function (bar) {
+      const t = bar.__tabel;
+      if (!bar.isConnected || !t || !t.isConnected || !t.closest('.tscroll')) {
+        bar.remove();
+        semuaBar.delete(bar);
+      }
+    });
+  }
   function tinggiHeader() {
     const h = $('header') || $('.topbar');
     return h ? Math.round(h.getBoundingClientRect().height) : 0;
@@ -296,6 +308,7 @@
   }
 
   function stickyHead() {
+    bersihkanBar();
     const daftar = $$('.tscroll');
     if (!daftar.length) return;
     pasangGayaKepala();
@@ -304,19 +317,21 @@
       const t = w.querySelector('table.compact');
       let st = kepala.get(w);
       if (!t || !t.tHead || !t.tHead.rows.length) {
-        if (st) { st.bar.remove(); kepala.delete(w); }
+        if (st) { st.bar.remove(); semuaBar.delete(st.bar); kepala.delete(w); }
         return;
       }
       if (!st || st.tabel !== t || !st.bar.isConnected) {
-        if (st) st.bar.remove();
+        if (st) { st.bar.remove(); semuaBar.delete(st.bar); }
         const bar = d.createElement('div');
         bar.className = 'ui-thead';
+        bar.__tabel = t;
         const tb = d.createElement('table');
         tb.className = t.className;
         tb.appendChild(t.tHead.cloneNode(true));
         bar.appendChild(tb);
         bar.style.display = 'none';
         d.body.appendChild(bar);
+        semuaBar.add(bar);
         st = { bar: bar, tabel: t };
         kepala.set(w, st);
       }
