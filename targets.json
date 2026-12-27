@@ -36,6 +36,17 @@
           "dest": "/home/ubuntu/docker/sp2d-app/app/public/assets/components.js"
         }
       ]
+    },
+    "app-console": {
+      "src": "apps/common/ui-kit/core.css",
+      "dest": "/home/ubuntu/docker/app-console/app/public/assets/core.css",
+      "note": "ui-kit framework generik (dari app-console). Dimuat index.html sblm app.css.",
+      "extra": [
+        {
+          "src": "apps/common/ui-kit/core.js",
+          "dest": "/home/ubuntu/docker/app-console/app/public/assets/core.js"
+        }
+      ]
     }
   }
 }

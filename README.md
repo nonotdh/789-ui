@@ -6,8 +6,8 @@ Satu tempat authoring CSS untuk tiga aplikasi web, lalu di-**sync** ke tiap app
 | App | URL | File CSS di app | Master di repo ini |
 |-----|-----|-----------------|--------------------|
 | akses | akses.789.my.id | `public/assets/style.css` | `apps/akses/style.css` |
-| dash  | dash.789.my.id  | `public/assets/style.css` | `apps/dash/style.css` |
-| sp2d  | sp2d.789.my.id  | `public/assets/style.css` | `apps/sp2d/style.css` |
+| dash  | app.789.my.id/dash  | `public/assets/style.css` | `apps/dash/style.css` |
+| sp2d  | app.789.my.id/sp2d  | `public/assets/style.css` | `apps/sp2d/style.css` |
 
 Nama file CSS kini **seragam `style.css`** di ketiga app.
 JS perilaku bersama: `apps/common/components.js` → disalin ke `public/assets/components.js`
