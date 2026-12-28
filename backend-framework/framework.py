@@ -249,8 +249,8 @@ class BaseHandler(BaseHTTPRequestHandler):
             "X-Frame-Options": "DENY",
             "Referrer-Policy": "no-referrer",
             "Content-Security-Policy":
-                "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
-                "script-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+                "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+                "script-src 'self' https://cdn.jsdelivr.net; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
         }
         kepala.update(extra or {})
         if (len(raw) >= fw.GZIP_MIN and "gzip" in (self.headers.get("Accept-Encoding") or "").lower()
@@ -288,7 +288,7 @@ class BaseHandler(BaseHTTPRequestHandler):
         kepala = {
             "Cache-Control": cache,
             "X-Frame-Options": "SAMEORIGIN",
-            "Content-Security-Policy": "default-src 'self'; frame-ancestors 'self'",
+            "Content-Security-Policy": "default-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; script-src 'self' https://cdn.jsdelivr.net; frame-ancestors 'self'",
             "Content-Disposition": 'inline; filename="%s"' % os.path.basename(path),
         }
         kepala.update(extra or {})
