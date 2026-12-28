@@ -20,6 +20,24 @@
    jangan diwariskan ke tabel/tombol (min-content memecah huruf). */
 .mono{overflow-wrap:anywhere;word-break:break-word}
 .card p,.card .hint,.modal-body p,.modal-body .hint,.hasil .hint{overflow-wrap:anywhere}
+/* Tabel: default jangan wrap — biarkan .tscroll menangani scroll horizontal.
+   Sel yang memang panjang beri kelas .td-wrap / .wrap untuk mengizinkan wrap. */
+th, td {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+th .hint, td .hint, th.mono, td.mono, th code, td code,
+th .mono, td .mono {
+  overflow-wrap: normal;
+  word-break: normal;
+  white-space: nowrap;
+}
+td.wrap, th.wrap, .td-wrap, td .wrap, th .wrap {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
 table,thead,tbody,tr,th,td,button,label,select,input,textarea,.badge,.mini{
   overflow-wrap:normal;word-break:normal}
 
