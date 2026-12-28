@@ -1,0 +1,37 @@
+/* SP2D — tambahan spesifik di atas framework ui-kit (core.css CDN).
+ * Header/nav/menu: disediakan core.css (hdr-inner) + app.css ini.
+ */
+
+/* ---- menu pop (dropdown) ala App Console ---- */
+.menu-pop{position:absolute;top:calc(100% + 8px);left:0;min-width:220px;background:#fff;border:1px solid #dde4f0;
+  border-radius:10px;box-shadow:0 10px 30px rgba(15,23,42,.12);padding:6px;z-index:80;
+  display:flex;flex-direction:column;gap:2px}
+.menu-pop.kanan{left:auto;right:0}
+.menu-pop a,.menu-pop button{display:block;width:100%;text-align:left;padding:9px 10px;border-radius:7px;
+  font-size:14px;color:#1f2532;text-decoration:none;background:none;border:0;cursor:pointer;font-family:inherit;font-weight:500}
+.menu-pop a:hover,.menu-pop button:hover{background:#f1f5fb;text-decoration:none}
+.menu-pop a.on{background:#2563eb;color:#fff}
+.menu-pop a.on:hover{background:#1749a8}
+.dd-nama{padding:8px 10px;font-size:13px;color:#6b7488;border-bottom:1px solid #e7ecf5;margin-bottom:4px;
+  display:flex;flex-direction:column;gap:1px;min-width:0}
+.dd-nama strong{color:#161b26;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#whoami{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#logout{color:#b03636;font-weight:600}
+#logout:hover{background:#fdecec;color:#a32626}
+
+main{max-width:1080px;margin:0 auto;padding:22px}
+
+/* ---- login: penyesuaian kartu (frame core.css) ---- */
+.card.login{max-width:380px;width:100%;margin:0}
+.card.login h1{font-size:19px;margin:0 0 4px}
+.card.login button{width:100%;margin-top:14px}
+.card.login details{margin-top:12px}
+
+@media(max-width:700px){
+  #whoami{max-width:30vw}
+  main{padding:14px 12px}
+}
+@media(max-width:420px){
+  .brand-txt{font-size:14px}
+  #whoami{display:none}
+}
