@@ -488,6 +488,8 @@
     var btn = e.target.closest('[data-menu-toggle]');
     if (btn) { e.preventDefault(); toggleMenu(btn); return; }
     if (e.target.closest('[data-menu-toggle]') === null && !e.target.closest('.menu-pop')) tutupSemuaMenu(null);
+    // klik item menu (link/tombol) di dalam .menu-pop → tutup menu (user telah memilih)
+    if (e.target.closest('.menu-pop a, .menu-pop button')) tutupSemuaMenu(null);
     var mo = e.target.closest('[data-modal-open]');
     if (mo) { e.preventDefault(); bukaModal(mo.getAttribute('data-modal-open')); return; }
     var mc = e.target.closest('[data-modal-close]');
@@ -503,7 +505,7 @@
 
   /* ---------- ekspos ---------- */
   w.UIKIT = {
-    __v: '1.2.0',
+    __v: '1.2.2',
     api: api, esc: esc, rp: rp, num: num, pendek: pendek,
     salin: salin, salinManual: salinManual, bukaModal: bukaModal, tutupModal: tutupModal,
     pdfTampil: pdfTampil, pdfJsMuat: pdfJsMuat,
