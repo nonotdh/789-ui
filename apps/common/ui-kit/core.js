@@ -464,6 +464,25 @@
     });
   }
 
+  /* ---------- modal kompatibel (.modal hidden) ---------- */
+  var modalAktif = null;
+  function bukaModalLama(target) {
+    var m = (typeof target === 'string' ? d.querySelector(target) : target);
+    if (!m) return;
+    m.classList.remove('hidden');
+    modalAktif = m;
+    d.body.style.overflow = 'hidden';
+    var fokus = m.querySelector('input:not([type=hidden]),select,textarea,button');
+    if (fokus) setTimeout(function () { fokus.focus(); }, 30);
+  }
+  function tutupModalLama(m) {
+    m = (typeof m === 'string') ? d.querySelector(m) : (m || (modalAktif && d.getElementById(modalAktif.id)) || d.querySelector('.modal:not(.hidden)'));
+    if (!m) return;
+    m.classList.add('hidden');
+    if (modalAktif === m) modalAktif = null;
+    if (!d.querySelector('.modal:not(.hidden)')) d.body.style.overflow = '';
+  }
+
   /* ---------- delegasi global (menu/modal/tab) ---------- */
   d.addEventListener('click', function (e) {
     var btn = e.target.closest('[data-menu-toggle]');
@@ -484,12 +503,13 @@
 
   /* ---------- ekspos ---------- */
   w.UIKIT = {
-    __v: '1.1.0',
+    __v: '1.2.0',
     api: api, esc: esc, rp: rp, num: num, pendek: pendek,
     salin: salin, salinManual: salinManual, bukaModal: bukaModal, tutupModal: tutupModal,
     pdfTampil: pdfTampil, pdfJsMuat: pdfJsMuat,
     theadBekuPasang: theadBekuPasang,
     menu: { toggle: toggleMenu, close: function () { tutupSemuaMenu(null); } },
+    modal: { open: bukaModalLama, close: tutupModalLama },
     toast: toast,
     pager: pager,
     pagerOtomatis: pagerOtomatis,
