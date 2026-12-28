@@ -153,7 +153,29 @@
         wadah.appendChild(bar);
         wadah.appendChild(kanvas);
 
+        /* Halaman dirender MALAS: hanya saat kanvasnya masuk viewport
+           (IntersectionObserver). Dokumen besar (DPA puluhan halaman)
+           tidak lagi merender semua halaman di awal. */
+        var io = null;
+        function renderHalaman(c, lebarCss, dpr, lebih) {
+          var hal = c.__hal;
+          doc.getPage(hal).then(function (pg) {
+            if (!c.isConnected) return; // zoom berganti / kanvas dibersihkan
+            var dasar = pg.getViewport({ scale: 1 });
+            var vp = pg.getViewport({ scale: (lebarCss * dpr * lebih) / dasar.width });
+            c.width = Math.round(vp.width);
+            c.height = Math.round(vp.height);
+            return pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+          }).catch(function (e) {
+            var errEl = d.createElement('div');
+            errEl.className = 'alert warn';
+            errEl.textContent = 'Halaman ' + hal + ': ' + e.message;
+            if (c.parentNode) c.parentNode.replaceChild(errEl, c);
+            else c.replaceWith(errEl);
+          });
+        }
         function gambar() {
+          if (io) io.disconnect();
           kanvas.textContent = '';
           var lebarCss = Math.max(240, kanvas.clientWidth || wadah.clientWidth || 320);
           var dpr = Math.min(2, w.devicePixelRatio || 1);
@@ -165,24 +187,25 @@
               c.style.width = (zoom.v * 100) + '%';
               c.style.maxWidth = 'none';
               c.style.height = 'auto';
+              c.__hal = hal;
               kanvas.appendChild(c);
-              doc.getPage(hal).then(function (pg) {
-                var dasar = pg.getViewport({ scale: 1 });
-                var vp = pg.getViewport({ scale: (lebarCss * dpr * lebih) / dasar.width });
-                c.width = Math.round(vp.width);
-                c.height = Math.round(vp.height);
-                return pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
-              }).catch(function (e) {
-                var errEl = d.createElement('div');
-                errEl.className = 'alert warn';
-                errEl.textContent = 'Halaman ' + hal + ': ' + e.message;
-                if (c.parentNode) c.parentNode.replaceChild(errEl, c);
-                else c.replaceWith(errEl);
-              });
+              if (io) io.observe(c);
+              else renderHalaman(c, lebarCss, dpr, lebih); // tanpa IntersectionObserver: render semua
             })(no);
           }
           var lab = bar.querySelector('[data-zlabel]');
           if (lab) lab.textContent = Math.round(zoom.v * 100) + '%';
+        }
+        if (w.IntersectionObserver) {
+          io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) {
+              if (!en.isIntersecting) return;
+              io.unobserve(en.target);
+              var lebarCss = Math.max(240, kanvas.clientWidth || wadah.clientWidth || 320);
+              var dpr = Math.min(2, w.devicePixelRatio || 1);
+              renderHalaman(en.target, lebarCss, dpr, Math.min(zoom.v, 2));
+            });
+          }, { root: kanvas, rootMargin: '400px 0px' });
         }
         Array.prototype.forEach.call(bar.querySelectorAll('[data-z]'), function (b) {
           b.addEventListener('click', function () {
@@ -398,20 +421,16 @@
     var opsi = UKURAN.map(function (n) {
       return '<option value="' + n + '"' + (n === per ? ' selected' : '') + '>' + n + '</option>';
     }).join('');
+    var label = opt.label ? ' · ' + esc(String(opt.label)) : '';
     host.innerHTML =
       '<div class="ui-pager">' +
-        '<span class="info">' + (total ? a + '–' + b + ' dari ' + total + ' baris' : 'tidak ada baris') +
-          (opt.label ? ' · ' + opt.label : '') + '</span>' +
+        '<span class="info">' + (total ? a + '–' + b + ' dari ' + total + ' baris' : 'tidak ada baris') + label + '</span>' +
         '<span class="gap"></span>' +
         '<label>Baris <select data-pager-per>' + opsi + '</select></label>' +
         '<button type="button" data-pager-go="' + (page - 1) + '"' + (page <= 1 ? ' disabled' : '') + '>‹ Sebelumnya</button>' +
         '<span class="hal">Hal ' + page + ' / ' + jml + '</span>' +
         '<button type="button" data-pager-go="' + (page + 1) + '"' + (page >= jml ? ' disabled' : '') + '>Berikutnya ›</button>' +
       '</div>';
-    if (opt.label) {
-      var el = host.querySelector('.info');
-      if (el) el.textContent = (total ? a + '–' + b + ' dari ' + total + ' baris' : 'tidak ada baris') + ' · ' + String(opt.label);
-    }
     if (opt.key) memoriHalaman.set(opt.key, page);
     host.querySelectorAll('[data-pager-go]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -491,7 +510,7 @@
     // klik item menu (link/tombol) di dalam .menu-pop → tutup menu (user telah memilih)
     if (e.target.closest('.menu-pop a, .menu-pop button')) tutupSemuaMenu(null);
     var mo = e.target.closest('[data-modal-open]');
-    if (mo) { e.preventDefault(); bukaModal(mo.getAttribute('data-modal-open')); return; }
+    if (mo) { e.preventDefault(); bukaModalLama(mo.getAttribute('data-modal-open')); return; }
     var mc = e.target.closest('[data-modal-close]');
     if (mc) { e.preventDefault(); tutupModal(mc.closest('.modal')); return; }
     var mdl = e.target.closest('.modal');
@@ -500,12 +519,13 @@
   d.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
     tutupSemuaMenu(null);
-    tutupModal();
+    tutupModal();        // modal UIKIT (#modalWrap)
+    tutupModalLama();    // modal legacy .modal hidden (mis. sp2d)
   });
 
   /* ---------- ekspos ---------- */
   w.UIKIT = {
-    __v: '1.2.2',
+    __v: '1.2.3',
     api: api, esc: esc, rp: rp, num: num, pendek: pendek,
     salin: salin, salinManual: salinManual, bukaModal: bukaModal, tutupModal: tutupModal,
     pdfTampil: pdfTampil, pdfJsMuat: pdfJsMuat,
