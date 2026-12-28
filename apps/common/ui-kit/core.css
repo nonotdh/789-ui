@@ -259,6 +259,10 @@ body[data-authed="0"] .login-overlay{background:#f5f7fb}
 .grid-dok{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
 .aksi-dok{text-align:left;justify-content:flex-start}
 
+
+/* ---- kartu dasar (card) ---- */
+.card{background:#fff;border:1px solid #e2e7f0;border-radius:10px;padding:16px;margin-bottom:18px;box-shadow:0 1px 2px rgba(20,30,60,.04)}
+
 /* ============ KOMPONEN SPESIFIK APP (digabung demi keseragaman) ============ */
 /* ---- akses-app ---- */
 .flash{padding:10px 14px;border-radius:8px;background:#e9f7ee;border:1px solid #b7e0c6;color:#1c6b3a}
