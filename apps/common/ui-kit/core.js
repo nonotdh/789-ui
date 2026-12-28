@@ -295,12 +295,204 @@
     });
   }
 
+  /* ---------- menu (data-menu-toggle) ---------- */
+  function tutupSemuaMenu(kecuali) {
+    d.querySelectorAll('[data-menu-toggle]').forEach(function (btn) {
+      var pop = d.querySelector(btn.getAttribute('data-menu-toggle'));
+      if (!pop || pop === kecuali) return;
+      pop.hidden = true;
+      btn.setAttribute('aria-expanded', 'false');
+    });
+  }
+  function toggleMenu(btn) {
+    var pop = d.querySelector(btn.getAttribute('data-menu-toggle'));
+    if (!pop) return;
+    var buka = pop.hidden;
+    tutupSemuaMenu(pop);
+    pop.hidden = !buka;
+    btn.setAttribute('aria-expanded', String(buka));
+  }
+
+  /* ---------- toast ---------- */
+  var gayaToast = false;
+  function pasangGayaToast() {
+    if (gayaToast || d.querySelector('style[data-ui-toast]')) return;
+    gayaToast = true;
+    var s = d.createElement('style');
+    s.setAttribute('data-ui-toast', '');
+    s.textContent =
+      '.ui-toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9999;' +
+      'max-width:90vw;padding:10px 14px;border-radius:8px;font:500 14px/1.45 -apple-system,Segoe UI,Roboto,Arial,sans-serif;' +
+      'background:#e9f7ee;border:1px solid #b7e0c6;color:#1c6b3a;box-shadow:0 6px 24px rgba(20,30,60,.15);' +
+      'opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease}' +
+      '.ui-toast.on{opacity:1;transform:translateX(-50%) translateY(-2px)}' +
+      '.ui-toast.err{background:#fdecec;border-color:#f3c2c2;color:#a32626}' +
+      '.ui-toast.warn{background:#fff7e6;border-color:#f0d9a8;color:#8a5a00}' +
+      '.ui-toast .tt{font-weight:700}' ;
+    d.head.appendChild(s);
+  }
+  var toastEl = null, toastTimer = null;
+  function toast(msg, kind, ms) {
+    pasangGayaToast();
+    if (!toastEl) {
+      toastEl = d.createElement('div');
+      toastEl.className = 'ui-toast';
+      toastEl.setAttribute('role', 'status');
+      toastEl.setAttribute('aria-live', 'polite');
+      d.body.appendChild(toastEl);
+    }
+    toastEl.className = 'ui-toast' + (kind && kind !== 'ok' ? ' ' + kind : '');
+    toastEl.textContent = String(msg);
+    void toastEl.offsetWidth;
+    toastEl.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('on'); }, ms || 4000);
+    return toastEl;
+  }
+
+  /* ---------- pager & pagerOtomatis ---------- */
+  var UKURAN = [10, 20, 50, 100];
+  var memoriHalaman = new Map();
+  var memoriUkuran = new Map();
+  function perPage(nilai) {
+    var kunci = 'ui.perPage';
+    if (nilai) { try { d.localStorage.setItem(kunci, String(nilai)); } catch (e) {} }
+    var v = 0;
+    try { v = parseInt(d.localStorage.getItem(kunci), 10); } catch (e) { v = 0; }
+    return UKURAN.indexOf(v) >= 0 ? v : 20;
+  }
+  function pasangGayaPager() {
+    if (d.querySelector('style[data-ui-pager]')) return;
+    var s = d.createElement('style');
+    s.setAttribute('data-ui-pager', '');
+    s.textContent =
+      '.ui-pager{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 14px;' +
+      'border-top:1px solid #eef1f7;background:#fbfcff;' +
+      'font:12.5px/1.5 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#6b7488}' +
+      '.ui-pager label{display:inline-flex;align-items:center;gap:5px;margin:0}' +
+      '.ui-pager select{font:inherit;padding:3px 6px;border:1px solid #e2e7f0;border-radius:7px;background:#fff;color:#1f2532}' +
+      '.ui-pager button{font:inherit;font-weight:600;padding:5px 10px;border-radius:7px;border:1px solid #e2e7f0;' +
+      'background:#fff;color:#2563eb;cursor:pointer}' +
+      '.ui-pager button:hover:not([disabled]){background:#f2f6ff;border-color:#c7d6f5}' +
+      '.ui-pager button[disabled]{color:#a9b1c2;cursor:default;background:#f7f9fd}' +
+      '.ui-pager .hal{font-weight:600;color:#1f2532;white-space:nowrap}' +
+      '.ui-pager .info{white-space:nowrap}' +
+      '.ui-pager .gap{flex:1 1 auto}' +
+      '.ui-pager-host{display:block}' ;
+    d.head.appendChild(s);
+  }
+  function pager(host, opt) {
+    host = (typeof host === 'string' ? d.querySelector(host) : host);
+    if (!host) return;
+    opt = opt || {};
+    pasangGayaPager();
+    var total = Math.max(0, Number(opt.total) || 0);
+    var per = UKURAN.indexOf(Number(opt.per)) >= 0 ? Number(opt.per)
+      : (opt.key && memoriUkuran.has(opt.key) ? memoriUkuran.get(opt.key) : perPage());
+    var jml = Math.max(1, Math.ceil(total / per));
+    var awal = opt.page != null ? Number(opt.page)
+      : (opt.key && memoriHalaman.has(opt.key) ? memoriHalaman.get(opt.key) : 1);
+    var page = Math.min(Math.max(1, awal || 1), jml);
+    var a = total ? (page - 1) * per + 1 : 0;
+    var b = Math.min(page * per, total);
+    var opsi = UKURAN.map(function (n) {
+      return '<option value="' + n + '"' + (n === per ? ' selected' : '') + '>' + n + '</option>';
+    }).join('');
+    host.innerHTML =
+      '<div class="ui-pager">' +
+        '<span class="info">' + (total ? a + '–' + b + ' dari ' + total + ' baris' : 'tidak ada baris') +
+          (opt.label ? ' · ' + opt.label : '') + '</span>' +
+        '<span class="gap"></span>' +
+        '<label>Baris <select data-pager-per>' + opsi + '</select></label>' +
+        '<button type="button" data-pager-go="' + (page - 1) + '"' + (page <= 1 ? ' disabled' : '') + '>‹ Sebelumnya</button>' +
+        '<span class="hal">Hal ' + page + ' / ' + jml + '</span>' +
+        '<button type="button" data-pager-go="' + (page + 1) + '"' + (page >= jml ? ' disabled' : '') + '>Berikutnya ›</button>' +
+      '</div>';
+    if (opt.label) {
+      var el = host.querySelector('.info');
+      if (el) el.textContent = (total ? a + '–' + b + ' dari ' + total + ' baris' : 'tidak ada baris') + ' · ' + String(opt.label);
+    }
+    if (opt.key) memoriHalaman.set(opt.key, page);
+    host.querySelectorAll('[data-pager-go]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var t = parseInt(btn.getAttribute('data-pager-go'), 10);
+        if (!isFinite(t)) return;
+        var tujuan = Math.min(Math.max(1, t), jml);
+        if (opt.key) memoriHalaman.set(opt.key, tujuan);
+        if (typeof opt.onPage === 'function') opt.onPage(tujuan, per);
+      });
+    });
+    var selPer = host.querySelector('[data-pager-per]');
+    if (selPer) selPer.addEventListener('change', function () {
+      var n = perPage(parseInt(selPer.value, 10));
+      if (opt.key) { memoriUkuran.set(opt.key, n); memoriHalaman.set(opt.key, 1); }
+      if (typeof opt.onPage === 'function') opt.onPage(1, n);
+    });
+  }
+  function pagerOtomatis(root) {
+    var akar = (typeof root === 'string' ? d.querySelector(root) : root) || d;
+    akar.querySelectorAll('.tscroll').forEach(function (w, idx) {
+      var t = w.querySelector('table.compact');
+      if (!t || !t.tBodies.length || t.hasAttribute('data-tanpa-pager')) return;
+      var tb = t.tBodies[0];
+      var baris = Array.prototype.slice.call(tb.rows);
+      if (!baris.length) return;
+      var host = w.nextElementSibling;
+      if (!host || !host.classList || !host.classList.contains('ui-pager-host')) {
+        host = d.createElement('div');
+        host.className = 'ui-pager-host';
+        w.parentNode.insertBefore(host, w.nextSibling);
+      }
+      var kunci = 'auto:' + idx + ':' + (t.tHead ? t.tHead.textContent.trim().slice(0, 40) : '');
+      var per = memoriUkuran.has(kunci) ? memoriUkuran.get(kunci) : perPage();
+      var halamanDiminta = memoriHalaman.has(kunci) ? memoriHalaman.get(kunci) : 1;
+      var jml = Math.max(1, Math.ceil(baris.length / per));
+      var page = Math.min(Math.max(1, halamanDiminta), jml);
+      if (baris.length <= per) {
+        baris.forEach(function (r) { r.style.display = ''; });
+        host.innerHTML = '';
+        host.style.display = 'none';
+        return;
+      }
+      host.style.display = '';
+      var mulai = (page - 1) * per;
+      baris.forEach(function (r, i) { r.style.display = i >= mulai && i < mulai + per ? '' : 'none'; });
+      pager(host, {
+        total: baris.length, per: per, page: page, key: kunci,
+        onPage: function () { pagerOtomatis(akar); }
+      });
+    });
+  }
+
+  /* ---------- delegasi global (menu/modal/tab) ---------- */
+  d.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-menu-toggle]');
+    if (btn) { e.preventDefault(); toggleMenu(btn); return; }
+    if (e.target.closest('[data-menu-toggle]') === null && !e.target.closest('.menu-pop')) tutupSemuaMenu(null);
+    var mo = e.target.closest('[data-modal-open]');
+    if (mo) { e.preventDefault(); bukaModal(mo.getAttribute('data-modal-open')); return; }
+    var mc = e.target.closest('[data-modal-close]');
+    if (mc) { e.preventDefault(); tutupModal(mc.closest('.modal')); return; }
+    var mdl = e.target.closest('.modal');
+    if (mdl && e.target === mdl) { tutupModal(mdl); return; }
+  });
+  d.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    tutupSemuaMenu(null);
+    tutupModal();
+  });
+
   /* ---------- ekspos ---------- */
   w.UIKIT = {
-    __v: '1.0.0',
+    __v: '1.1.0',
     api: api, esc: esc, rp: rp, num: num, pendek: pendek,
     salin: salin, salinManual: salinManual, bukaModal: bukaModal, tutupModal: tutupModal,
     pdfTampil: pdfTampil, pdfJsMuat: pdfJsMuat,
-    theadBekuPasang: theadBekuPasang
+    theadBekuPasang: theadBekuPasang,
+    menu: { toggle: toggleMenu, close: function () { tutupSemuaMenu(null); } },
+    toast: toast,
+    pager: pager,
+    pagerOtomatis: pagerOtomatis,
+    perPage: perPage
   };
 })(window, document);
