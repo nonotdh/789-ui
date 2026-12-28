@@ -411,3 +411,7 @@ button.live.wait .dot{background:#e0a13a;animation:livepulse 1.9s ease-out infin
 
 /* Pemisah antar request di tabel log: baris pertama satu request (coba 1) diberi garis tebal */
 tr.req-start td{border-top:2px solid #b9c6dc}
+
+/* ---- row & inline-form (umum) ---- */
+.row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:10px}
+form.inline-form{display:inline-block;margin:6px 8px 0 0}
