@@ -30,7 +30,7 @@
   var tokenNama = CONF('tokenNama', 'ac_token');
   function token() {
     if (typeof cfg.token === 'function') return cfg.token();
-    try { return d.localStorage.getItem(tokenNama) || d.sessionStorage.getItem(tokenNama) || ''; }
+    try { return w.localStorage.getItem(tokenNama) || w.sessionStorage.getItem(tokenNama) || ''; }
     catch (e) { return ''; }
   }
 
@@ -379,9 +379,9 @@
   var memoriUkuran = new Map();
   function perPage(nilai) {
     var kunci = 'ui.perPage';
-    if (nilai) { try { d.localStorage.setItem(kunci, String(nilai)); } catch (e) {} }
+    if (nilai) { try { w.localStorage.setItem(kunci, String(nilai)); } catch (e) {} }
     var v = 0;
-    try { v = parseInt(d.localStorage.getItem(kunci), 10); } catch (e) { v = 0; }
+    try { v = parseInt(w.localStorage.getItem(kunci), 10); } catch (e) { v = 0; }
     return UKURAN.indexOf(v) >= 0 ? v : 20;
   }
   function pasangGayaPager() {
@@ -525,7 +525,7 @@
 
   /* ---------- ekspos ---------- */
   w.UIKIT = {
-    __v: '1.2.3',
+    __v: '1.2.4',
     api: api, esc: esc, rp: rp, num: num, pendek: pendek,
     salin: salin, salinManual: salinManual, bukaModal: bukaModal, tutupModal: tutupModal,
     pdfTampil: pdfTampil, pdfJsMuat: pdfJsMuat,
